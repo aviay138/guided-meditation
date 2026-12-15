@@ -295,6 +295,7 @@
       ? MEDITATIONS.length + ' מדיטציות, עם שעון וצליל סיום'
       : meditation().name;
     el('session-heading').textContent = next === 'done' ? 'המדיטציה הסתיימה' : meditation().name;
+    lastStepIndex = -1;
     renderSession();
     publishState();
   }
@@ -304,6 +305,9 @@
     if (phase === 'running') return Date.now() - startedAt;
     return 0;
   }
+
+  var lastActionPhase = null;
+  var lastStepIndex = -1;
 
   function renderSession() {
     var totalMs = minutes * 60 * 1000;
@@ -317,21 +321,26 @@
 
     el('step-box').hidden = phase === 'done';
     el('done-text').hidden = phase !== 'done';
-    if (phase !== 'done') {
+    if (phase !== 'done' && stepIndex !== lastStepIndex) {
+      lastStepIndex = stepIndex;
       el('step-count').textContent = 'שלב ' + (stepIndex + 1) + ' מתוך ' + meditation().steps.length;
       el('step-text').textContent = meditation().steps[stepIndex];
     }
 
-    var actions = el('session-actions');
-    actions.innerHTML = '';
-    if (phase === 'running') {
-      actions.appendChild(actionButton('השהיה', 'secondary', pause));
-      actions.appendChild(actionButton('סיום מוקדם', 'ghost', stop));
-    } else if (phase === 'paused') {
-      actions.appendChild(actionButton('להמשיך', 'primary', resume));
-      actions.appendChild(actionButton('סיום מוקדם', 'ghost', stop));
-    } else if (phase === 'done') {
-      actions.appendChild(actionButton('מדיטציה נוספת', 'primary', stop));
+    // Rebuild buttons only when the phase changes so a tap is never detached mid-click.
+    if (phase !== lastActionPhase) {
+      lastActionPhase = phase;
+      var actions = el('session-actions');
+      actions.innerHTML = '';
+      if (phase === 'running') {
+        actions.appendChild(actionButton('השהיה', 'secondary', pause));
+        actions.appendChild(actionButton('סיום מוקדם', 'ghost', stop));
+      } else if (phase === 'paused') {
+        actions.appendChild(actionButton('להמשיך', 'primary', resume));
+        actions.appendChild(actionButton('סיום מוקדם', 'ghost', stop));
+      } else if (phase === 'done') {
+        actions.appendChild(actionButton('מדיטציה נוספת', 'primary', stop));
+      }
     }
   }
 
