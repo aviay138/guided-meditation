@@ -1,0 +1,449 @@
+(function () {
+  'use strict';
+  var MEDS = window.MEDITATIONS;
+  var view = document.getElementById('view'), layer = document.getElementById('layer');
+
+  /* ---------- כלים ---------- */
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else if (k === 'html') e.innerHTML = v;
+      else if (k === 'hue') e.style.setProperty('--hue', v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (var i = 2; i < arguments.length; i++) [].concat(arguments[i]).forEach(function (c) {
+      if (c !== null && c !== undefined && c !== false) e.append(c);
+    });
+    return e;
+  }
+  function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } }
+  function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  function med(id) { return MEDS.filter(function (m) { return m.id === id; })[0]; }
+  function clock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function mins(n) { return n === 1 ? 'דקה' : n + ' דקות'; }
+
+  var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all' }, read('kd.prefs', {}));
+  function setPref(k, v) { prefs[k] = v; write('kd.prefs', prefs); }
+
+  function chips(options, current, onPick, label) {
+    var row = h('div', { class: 'chips', role: 'group', 'aria-label': label });
+    options.forEach(function (o) {
+      var b = h('button', { type: 'button', 'aria-pressed': String(o[0] === current), onclick: function () {
+        [].forEach.call(row.children, function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true'); onPick(o[0]);
+      } }, o[1]);
+      row.append(b);
+    });
+    return row;
+  }
+  function soundControls() {
+    var preview = null, previewTimer = 0;
+    function stopPreview() { clearTimeout(previewTimer); if (preview) { preview.stop(); preview = null; } }
+    var bells = Object.keys(Sound.BELLS).map(function (k) { return [k, Sound.BELLS[k].name]; });
+    var amb = Object.keys(Sound.AMBIENTS).map(function (k) { return [k, Sound.AMBIENTS[k]]; });
+    return [
+      h('h3', {}, 'פעמון'),
+      chips(bells, prefs.bell, function (v) { setPref('bell', v); Sound.bell(v, 0, 'start'); }, 'סוג הפעמון'),
+      h('button', { type: 'button', class: 'link', onclick: function () { Sound.bell(prefs.bell, 0, 'end'); } }, 'לשמוע את פעמון הסיום'),
+      h('h3', {}, 'צליל רקע'),
+      chips(amb, prefs.ambient, function (v) {
+        setPref('ambient', v); stopPreview();
+        preview = Sound.ambient(v, prefs.volume); previewTimer = setTimeout(stopPreview, 6000);
+      }, 'צליל רקע'),
+      h('label', { class: 'range' }, 'עוצמת הרקע', h('input', { type: 'range', min: '0', max: '1', step: '.05', value: prefs.volume, oninput: function (e) {
+        setPref('volume', +e.target.value); if (preview) preview.volume(prefs.volume);
+      } }))
+    ];
+  }
+
+  /* ---------- שכבה (גיליון, נגן, אולפן) ---------- */
+  var cleanup = null;
+  function openLayer(cls, hue, children) {
+    if (cleanup) { cleanup(); cleanup = null; }
+    layer.className = 'layer ' + cls; layer.style.setProperty('--hue', hue);
+    layer.innerHTML = ''; layer.append.apply(layer, children); layer.hidden = false; layer.scrollTop = 0;
+    document.body.classList.add('locked');
+  }
+  function closeLayer() {
+    if (cleanup) { cleanup(); cleanup = null; }
+    layer.hidden = true; layer.innerHTML = ''; document.body.classList.remove('locked');
+  }
+  function closeButton(fn) { return h('button', { type: 'button', class: 'close', 'aria-label': 'סגירה', onclick: fn || closeLayer }, '✕'); }
+
+  /* ---------- מסכים ---------- */
+  var tab = 'home';
+  var SCREENS = { home: home, timer: timerScreen, studio: studio, journal: journal };
+  function show(t) {
+    tab = t; view.innerHTML = ''; SCREENS[t](); window.scrollTo(0, 0);
+    [].forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (b) show(b.dataset.tab);
+  });
+
+  function greeting() {
+    var hr = new Date().getHours();
+    if (hr >= 5 && hr < 12) return ['בוקר טוב', 'modeh'];
+    if (hr >= 12 && hr < 17) return ['צהריים שקטים', 'breathing'];
+    if (hr >= 17 && hr < 21) return ['ערב טוב', 'candle'];
+    return ['לילה טוב', 'sleep'];
+  }
+
+  function row(m, onClick) {
+    return h('li', {}, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
+      h('span', { class: 'moon', 'aria-hidden': 'true' }),
+      h('span', { class: 'row-text' }, h('strong', {}, m.name), h('small', {}, m.sub)),
+      h('span', { class: 'row-min' }, m.min + ' דק׳')));
+  }
+
+  function home() {
+    var g = greeting(), suggested = med(g[1]);
+    var list = h('ul', { class: 'list' }), note = h('p', { class: 'note' });
+    function fill(cat) {
+      setPref('cat', cat); list.innerHTML = '';
+      MEDS.filter(function (m) { return cat === 'all' || m.cat === cat; }).forEach(function (m) {
+        list.append(row(m, function () { detail(m); }));
+      });
+      note.textContent = cat === 'jewish'
+        ? 'ההדרכות נכתבו במיוחד לאתר. רובן בהשראת השיטות שתיאר הרב אריה קפלן בספרו Jewish Meditation, ואינן ציטוט ממנו.'
+        : '';
+    }
+    view.append(
+      h('header', { class: 'hero' },
+        h('p', { class: 'brand' }, 'קול דממה'),
+        h('button', { type: 'button', class: 'orb', hue: suggested.hue, 'aria-label': 'להתחיל: ' + suggested.name, onclick: function () { detail(suggested); } },
+          h('span', { class: 'orb-core' })),
+        h('h1', {}, g[0]),
+        h('p', {}, 'לרגע הזה מתאימה ', h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
+      chips(window.CATEGORIES, prefs.cat, fill, 'סינון'),
+      list, note);
+    fill(prefs.cat);
+  }
+
+  /* ---------- פרטי מדיטציה ---------- */
+  function detail(m) {
+    var minutes = m.min, voice = null;
+    var voices = h('div', { class: 'voices' }, h('p', { class: 'muted' }, 'טוען הקלטות…'));
+    var startBtn = h('button', { type: 'button', class: 'primary', onclick: function () { start(); } }, 'להתחיל');
+    var status = h('p', { class: 'muted', role: 'status' });
+    var closed = false;
+
+    function renderVoices(list) {
+      voices.innerHTML = '';
+      function option(rec, title, meta) {
+        var b = h('button', { type: 'button', class: 'voice', 'aria-pressed': String(voice === rec), onclick: function () {
+          voice = rec; [].forEach.call(voices.querySelectorAll('.voice'), function (x) { x.setAttribute('aria-pressed', 'false'); });
+          b.setAttribute('aria-pressed', 'true');
+        } }, h('strong', {}, title), h('small', {}, meta));
+        var line = h('div', { class: 'voice-line' }, b);
+        if (rec && rec.mine) line.append(h('button', { type: 'button', class: 'del', onclick: function () {
+          if (confirm('למחוק את ההקלטה של ' + rec.reader + '?')) Store.remove(rec).then(refresh, function () { status.textContent = 'המחיקה לא הצליחה. נסו שוב.'; });
+        } }, 'מחיקה'));
+        voices.append(line);
+      }
+      if (voice) voice = list.filter(function (r) { return r.id === voice.id; })[0] || null;
+      if (!voice && list.length) voice = list[0];
+      list.forEach(function (r) {
+        option(r, 'בקולו של ' + r.reader, (r.where === 'cloud' ? 'משותף לכולם' : 'שמור במכשיר הזה') + ' · ' + new Date(r.created).toLocaleDateString('he-IL'));
+      });
+      option(null, 'בלי קול', 'הטקסט מופיע על המסך, שורה אחר שורה');
+    }
+    function refresh() { Store.list(m.id).then(function (l) { if (!closed) renderVoices(l); }); }
+
+    function start() {
+      Sound.reset(); var ctx = Sound.get();   /* בתוך הלחיצה, כדי שהדפדפן ירשה צליל */
+      startBtn.disabled = true; status.textContent = voice ? 'מביא את ההקלטה…' : '';
+      var load = voice
+        ? Store.load(voice).then(function (blobs) {
+            return Promise.all(blobs.map(function (b) {
+              return b.arrayBuffer().then(function (a) { return new Promise(function (ok, no) { ctx.decodeAudioData(a, ok, no); }); });
+            }));
+          })
+        : Promise.resolve(null);
+      load.then(function (buffers) { if (!closed) player(m, minutes * 60, buffers, voice && voice.reader); },
+        function () { startBtn.disabled = false; status.textContent = 'לא הצלחתי לנגן את ההקלטה הזו בדפדפן הזה. בחרו קול אחר או "בלי קול".'; });
+    }
+
+    var durations = [3, 5, 10, 12, 15, 20, 30];
+    if (durations.indexOf(minutes) < 0) durations.push(minutes);
+    durations.sort(function (a, b) { return a - b; });
+
+    openLayer('sheet', m.hue, [
+      closeButton(),
+      h('div', { class: 'sheet-body' },
+        h('span', { class: 'moon big', 'aria-hidden': 'true' }),
+        h('h2', {}, m.name), h('p', { class: 'sub' }, m.sub),
+        h('h3', {}, 'כמה זמן'),
+        chips(durations.map(function (d) { return [d, d + ' דק׳']; }), minutes, function (v) { minutes = v; }, 'משך'),
+        h('h3', {}, 'מי מקריא'), voices,
+        h('button', { type: 'button', class: 'link', onclick: function () { recorder(m); } }, 'להקליט את המדיטציה בקולי'),
+        soundControls(),
+        h('details', {}, h('summary', {}, 'לקרוא את כל ההדרכה'), m.lines.map(function (l) { return h('p', { class: 'script' }, l[0]); })),
+        h('div', { class: 'dock' }, status, startBtn))
+    ]);
+    cleanup = function () { closed = true; };
+    refresh();
+  }
+
+  /* ---------- נגן ---------- */
+  /* פורסים את השורות על פני הזמן שנבחר: זמן הדיבור קבוע, והשקט מתחלק לפי המשקלים */
+  function plan(m, total, buffers) {
+    var lead = 5;
+    var speak = m.lines.map(function (l, i) { return buffers ? buffers[i].duration : Math.max(4, l[0].length / 11); });
+    var weight = m.lines.reduce(function (s, l, i) { return s + (i < m.lines.length - 1 ? l[1] : 0); }, 0);
+    var free = total - lead - speak.reduce(function (a, b) { return a + b; }, 0) - 3;
+    var at = lead, cues = m.lines.map(function (l, i) {
+      var cue = { at: at, text: l[0] };
+      at += speak[i] + Math.max(2, free * l[1] / weight);
+      return cue;
+    });
+    var last = cues[cues.length - 1];
+    return { cues: cues, total: Math.max(total, last.at + speak[speak.length - 1] + 3) };
+  }
+
+  function candle() {
+    return h('div', { class: 'candle', 'aria-hidden': 'true' }, h('div', { class: 'flame' }, h('i'), h('b')), h('div', { class: 'wick' }), h('div', { class: 'wax' }));
+  }
+
+  /* m = null עבור שעון מדיטציה */
+  function player(m, seconds, buffers, reader) {
+    var ctx = Sound.get();
+    var p = m ? plan(m, seconds, buffers) : { cues: [], total: seconds };
+    var t0 = ctx.currentTime + .15, total = p.total;
+    var amb = Sound.ambient(prefs.ambient, prefs.volume);
+    Sound.bell(prefs.bell, t0, 'start');
+    if (buffers) p.cues.forEach(function (c, i) { Sound.play(buffers[i], t0 + c.at, 1, false); });
+    if (!m && prefs.interval) for (var t = prefs.interval * 60; t < total - 20; t += prefs.interval * 60) Sound.bell(prefs.bell, t0 + t, 'interval');
+    Sound.bell(prefs.bell, t0 + total, 'end');
+
+    var time = h('div', { class: 'time', role: 'timer', dir: 'ltr' }, clock(total));
+    var phase = h('div', { class: 'phase' });
+    var line = h('p', { class: 'line', 'aria-live': 'polite' }, m ? '' : 'יושבים בשקט. הפעמון יקרא לכם.');
+    var halo = h('div', { class: 'halo' }, h('span', { class: 'orb-core' }));
+    if (m && m.scene === 'candle') halo = h('div', { class: 'halo plain' }, candle());
+    var R = 47, C = 2 * Math.PI * R;
+    var ring = h('div', { class: 'ring', html: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><circle class="done" cx="50" cy="50" r="47" transform="rotate(-90 50 50)" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg>' });
+    ring.append(halo);
+    var toggle = h('button', { type: 'button', class: 'primary', onclick: function () {
+      if (ctx.state === 'running') ctx.suspend().then(sync); else ctx.resume().then(sync);
+    } }, 'להשהות');
+    function sync() { toggle.textContent = ctx.state === 'running' ? 'להשהות' : 'להמשיך'; layer.classList.toggle('paused', ctx.state !== 'running'); }
+    ctx.onstatechange = sync;
+
+    openLayer('player', m ? m.hue : 262, [
+      closeButton(function () { closeLayer(); }),
+      h('header', {}, h('h2', {}, m ? m.name : 'שעון מדיטציה'), h('small', {}, reader ? 'בקולו של ' + reader : '')),
+      ring, phase, time, line,
+      h('div', { class: 'controls' }, toggle)
+    ]);
+
+    var lock = null;
+    function awake() { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {}); }
+    function vis() { if (document.visibilityState === 'visible') awake(); }
+    awake(); document.addEventListener('visibilitychange', vis);
+
+    var shown = -1, finished = false;
+    var breath = m ? m.breath : [4, 0, 6], cycle = breath[0] + breath[1] + breath[2];
+    var timer = setInterval(function () {
+      var el = ctx.currentTime - t0;
+      if (finished) return;
+      if (el >= total) return finish();
+      time.textContent = clock(total - Math.max(0, el));
+      ring.querySelector('.done').setAttribute('stroke-dashoffset', C * (1 - Math.max(0, el) / total));
+      var b = Math.max(0, el) % cycle;
+      var label = b < breath[0] ? 'שאיפה' : b < breath[0] + breath[1] ? 'עצירה' : 'נשיפה';
+      if (phase.textContent !== label) phase.textContent = label;
+      var scale = b < breath[0] ? b / breath[0] : b < breath[0] + breath[1] ? 1 : 1 - (b - breath[0] - breath[1]) / breath[2];
+      halo.style.setProperty('--breath', (.5 - Math.cos(Math.PI * scale) / 2).toFixed(3));
+      var i = -1; p.cues.forEach(function (c, k) { if (el >= c.at) i = k; });
+      if (i !== shown && i >= 0) {
+        shown = i; line.classList.remove('in'); void line.offsetWidth; line.textContent = p.cues[i].text; line.classList.add('in');
+      }
+    }, 100);
+
+    function finish() {
+      finished = true; clearInterval(timer);
+      var log = read('kd.log', []); log.push({ t: Date.now(), min: Math.round(total / 60), id: m ? m.id : 'timer' }); write('kd.log', log.slice(-1000));
+      if (amb) amb.volume(0);
+      time.textContent = '0:00'; phase.textContent = ''; line.textContent = 'סיימתם. הישארו עוד רגע עם השקט לפני שאתם קמים.'; line.classList.add('in');
+      ring.querySelector('.done').setAttribute('stroke-dashoffset', 0);
+      toggle.textContent = 'סיום'; toggle.onclick = null;
+      var done = toggle.cloneNode(true); done.addEventListener('click', closeLayer); toggle.replaceWith(done);
+    }
+
+    cleanup = function () {
+      clearInterval(timer); ctx.onstatechange = null; if (amb) amb.stop(); Sound.reset();
+      document.removeEventListener('visibilitychange', vis); if (lock) lock.release().catch(function () {});
+    };
+  }
+
+  /* ---------- שעון ---------- */
+  function timerScreen() {
+    var out = h('output', {}, mins(prefs.minutes));
+    var dial = h('input', { type: 'range', min: '1', max: '60', value: prefs.minutes, 'aria-label': 'משך בדקות', oninput: function (e) {
+      setPref('minutes', +e.target.value); out.textContent = mins(prefs.minutes);
+    } });
+    view.append(
+      h('header', { class: 'page-head' }, h('h1', {}, 'שעון מדיטציה'), h('p', {}, 'פעמון לפתיחה, שקט, ופעמון מיוחד לסיום.')),
+      h('div', { class: 'dial' }, out, dial),
+      h('h3', {}, 'פעמון ביניים'),
+      chips([[0, 'בלי'], [1, 'כל דקה'], [3, 'כל 3 דקות'], [5, 'כל 5 דקות'], [10, 'כל 10 דקות']], prefs.interval, function (v) { setPref('interval', v); }, 'פעמון ביניים'),
+      h('div', {}, soundControls()),
+      h('button', { type: 'button', class: 'primary', onclick: function () { Sound.reset(); Sound.get(); player(null, prefs.minutes * 60); } }, 'להתחיל לשבת'),
+      h('p', { class: 'note' }, 'השאירו את המסך דולק. נעילה של הטלפון עלולה להשתיק את הפעמון.'));
+  }
+
+  /* ---------- אולפן ---------- */
+  function studio() {
+    view.append(
+      h('header', { class: 'page-head' }, h('h1', {}, 'להקליט בקולכם'), h('p', {}, 'בוחרים מדיטציה וקוראים שורה אחר שורה. את השקט בין השורות האתר מוסיף לבד, לפי הזמן שהמתרגל בוחר.')),
+      h('p', { class: 'note' }, Store.shared ? 'הקלטה שתשמרו תהיה זמינה לכל מי שנכנס לאתר.' : 'כרגע הקלטה נשמרת רק במכשיר הזה. שיתוף לכולם עוד לא חובר.'),
+      h('ul', { class: 'list' }, MEDS.map(function (m) { return row(m, function () { recorder(m); }); })));
+  }
+
+  function recorder(m) {
+    if (!(navigator.mediaDevices && window.MediaRecorder)) {
+      openLayer('sheet', m.hue, [closeButton(), h('div', { class: 'sheet-body' }, h('h2', {}, 'הדפדפן הזה לא יודע להקליט'), h('p', {}, 'פתחו את האתר ב־Safari או ב־Chrome עדכניים.'))]);
+      return;
+    }
+    var blobs = [], durs = [], i = 0, stream = null, rec = null, since = 0, meterCtx = null, raf = 0, url = null, alive = true, limit = 0;
+    var count = h('p', { class: 'muted' }), bar = h('div', { class: 'progress' }, m.lines.map(function () { return h('i'); }));
+    var line = h('p', { class: 'line in' }), meter = h('div', { class: 'meter' }, h('i'));
+    var audio = h('audio', { controls: true, hidden: true });
+    var msg = h('p', { class: 'muted', role: 'status' }, 'שבו במקום שקט, קרוב למיקרופון, וקראו לאט ובנחת.');
+    var recBtn = h('button', { type: 'button', class: 'rec', onclick: toggle }, 'להקליט');
+    var prev = h('button', { type: 'button', class: 'ghost', onclick: function () { go(i - 1); } }, 'הקודמת');
+    var next = h('button', { type: 'button', class: 'ghost', onclick: function () { if (i < m.lines.length - 1) go(i + 1); else finishScreen(); } }, 'הבאה');
+    var body = h('div', { class: 'sheet-body studio' },
+      h('h2', {}, m.name), count, bar, line, meter, recBtn, audio, msg, h('div', { class: 'pair' }, prev, next));
+
+    function go(n) {
+      i = n; count.textContent = 'שורה ' + (i + 1) + ' מתוך ' + m.lines.length; line.textContent = m.lines[i][0];
+      [].forEach.call(bar.children, function (d, k) { d.className = blobs[k] ? 'got' : ''; if (k === i) d.classList.add('now'); });
+      recBtn.textContent = blobs[i] ? 'להקליט מחדש' : 'להקליט';
+      audio.hidden = !blobs[i];
+      if (url) URL.revokeObjectURL(url);
+      if (blobs[i]) { url = URL.createObjectURL(blobs[i]); audio.src = url; } else audio.removeAttribute('src');
+      prev.disabled = i === 0; next.disabled = !blobs[i];
+      next.textContent = i === m.lines.length - 1 ? 'לשמירה' : 'הבאה';
+    }
+    function level() {
+      var an = meterCtx.createAnalyser(), data;
+      an.fftSize = 512; data = new Uint8Array(an.fftSize);
+      meterCtx.createMediaStreamSource(stream).connect(an);
+      (function loop() {
+        an.getByteTimeDomainData(data);
+        var peak = 0; for (var k = 0; k < data.length; k++) peak = Math.max(peak, Math.abs(data[k] - 128));
+        meter.firstChild.style.transform = 'scaleX(' + (rec && rec.state === 'recording' ? Math.min(1, peak / 70) : 0) + ')';
+        raf = requestAnimationFrame(loop);
+      })();
+    }
+    function toggle() {
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      recBtn.disabled = true; audio.pause();
+      var ready = stream ? Promise.resolve() : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
+        if (!alive) { s.getTracks().forEach(function (t) { t.stop(); }); throw new Error('closed'); }
+        stream = s; meterCtx = new (window.AudioContext || window.webkitAudioContext)(); level();
+      });
+      ready.then(function () {
+        var type = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+        var chunks = [], index = i;
+        rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 48000 }, type ? { mimeType: type } : {}));
+        rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          clearTimeout(limit);
+          if (!alive) return;
+          var blob = new Blob(chunks, { type: rec.mimeType });
+          recBtn.classList.remove('on'); prev.disabled = false;
+          if (blob.size > 950000) msg.textContent = 'השורה ארוכה מדי. הקליטו אותה שוב, בפחות מדקה וחצי.';
+          else { blobs[index] = blob; durs[index] = Math.round((Date.now() - since) / 100) / 10; msg.textContent = 'נשמעת טוב? אפשר לשמוע, להקליט מחדש או להמשיך.'; }
+          go(index);
+        };
+        rec.start(); since = Date.now(); limit = setTimeout(function () { if (rec.state === 'recording') rec.stop(); }, 90000);
+        recBtn.disabled = false; recBtn.classList.add('on'); recBtn.textContent = 'לעצור'; prev.disabled = next.disabled = true; audio.hidden = true;
+        msg.textContent = 'מקליט. קראו את השורה, ואז לחצו לעצור.';
+      }).catch(function () {
+        if (!alive) return;
+        recBtn.disabled = false; msg.textContent = 'אין גישה למיקרופון. אשרו אותו בהגדרות הדפדפן ונסו שוב.';
+      });
+    }
+    function finishScreen() {
+      var name = h('input', { type: 'text', maxlength: '30', placeholder: 'השם שיוצג', value: read('kd.name', '') });
+      var agree = h('input', { type: 'checkbox' });
+      var status = h('p', { class: 'muted', role: 'status' });
+      var save = h('button', { type: 'button', class: 'primary', onclick: function () {
+        var reader = name.value.trim();
+        if (!reader) { status.textContent = 'כתבו שם, כדי שידעו מי מקריא.'; return; }
+        if (Store.shared && !agree.checked) { status.textContent = 'כדי לשתף, סמנו את תיבת ההסכמה.'; return; }
+        write('kd.name', reader); save.disabled = true; status.textContent = 'שומר…';
+        Store.save({ medId: m.id, reader: reader, lines: m.lines.length, durations: durs }, blobs).then(function () { detail(m); },
+          function () { save.disabled = false; status.textContent = 'השמירה לא הצליחה. בדקו את החיבור או את המקום הפנוי ונסו שוב.'; });
+      } }, Store.shared ? 'לשתף את ההקלטה' : 'לשמור במכשיר');
+      body.innerHTML = '';
+      body.append(h('h2', {}, 'ההקלטה מוכנה'), h('p', {}, m.name + ', ' + m.lines.length + ' שורות בקולכם.'),
+        h('label', { class: 'field' }, 'שם המקריא', name),
+        Store.shared ? h('label', { class: 'check' }, agree, 'אני מסכים שכל מי שנכנס לאתר יוכל לשמוע את ההקלטה.') : '',
+        status, save);
+    }
+    openLayer('sheet', m.hue, [closeButton(function () {
+      if (!blobs.length || confirm('לצאת? ההקלטה עוד לא נשמרה.')) closeLayer();
+    }), body]);
+    cleanup = function () {
+      alive = false; clearTimeout(limit); cancelAnimationFrame(raf);
+      if (rec && rec.state === 'recording') rec.stop();
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      if (meterCtx) meterCtx.close(); if (url) URL.revokeObjectURL(url);
+    };
+    go(0);
+  }
+
+  /* ---------- יומן ---------- */
+  function journal() {
+    var log = read('kd.log', []);
+    function key(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+    var byDay = {}; log.forEach(function (e) { var k = key(new Date(e.t)); byDay[k] = (byDay[k] || 0) + e.min; });
+    var streak = 0, d = new Date();
+    if (!byDay[key(d)]) d.setDate(d.getDate() - 1);
+    while (byDay[key(d)]) { streak++; d.setDate(d.getDate() - 1); }
+    var total = log.reduce(function (s, e) { return s + e.min; }, 0);
+    var month = h('div', { class: 'month', role: 'img', 'aria-label': 'ימי תרגול בארבעת השבועות האחרונים' });
+    for (var i = 27; i >= 0; i--) {
+      var day = new Date(); day.setDate(day.getDate() - i);
+      var v = byDay[key(day)] || 0;
+      month.append(h('i', { class: v ? 'lit' : '', style: v ? 'opacity:' + Math.min(1, .45 + v / 30) : null, title: day.toLocaleDateString('he-IL') + ': ' + mins(v) }));
+    }
+    view.append(
+      h('header', { class: 'page-head' }, h('h1', {}, 'המסע שלי'), h('p', {}, log.length ? 'כל ירח מואר הוא יום שבו עצרתם.' : 'אחרי המדיטציה הראשונה יידלק כאן ירח.')),
+      h('dl', { class: 'stats' },
+        h('div', {}, h('dt', {}, 'ימים ברצף'), h('dd', {}, String(streak))),
+        h('div', {}, h('dt', {}, 'דקות בסך הכול'), h('dd', {}, String(total))),
+        h('div', {}, h('dt', {}, 'ישיבות'), h('dd', {}, String(log.length)))),
+      month,
+      h('p', { class: 'note' }, 'היומן נשמר רק במכשיר הזה.'));
+  }
+
+  /* ---------- שמיים ---------- */
+  (function sky() {
+    var c = document.getElementById('stars'), g = c.getContext('2d'), stars = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function size() {
+      c.width = innerWidth; c.height = innerHeight; stars = [];
+      for (var i = 0; i < Math.min(110, innerWidth / 6); i++) stars.push([Math.random() * c.width, Math.random() * c.height * .8, Math.random() * 1.3 + .3, Math.random() * 6]);
+      draw(0);
+    }
+    function draw(t) {
+      g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#fff4dc';
+      stars.forEach(function (s) { g.globalAlpha = .3 + .35 * (1 + Math.sin(t / 1400 + s[3])) / 2; g.beginPath(); g.arc(s[0], s[1], s[2], 0, 7); g.fill(); });
+    }
+    addEventListener('resize', size); size();
+    if (!still) setInterval(function () { if (!document.hidden) draw(performance.now()); }, 90);
+  })();
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !layer.hidden) { var x = layer.querySelector('.close'); if (x) x.click(); } });
+  show('home');
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+})();

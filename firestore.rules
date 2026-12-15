@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.token.email == 'aviay138@gmail.com'; }
+
+    match /recordings/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','medId','reader','lines','durations','created','ready'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.medId is string && request.resource.data.medId.size() < 40
+        && request.resource.data.reader is string && request.resource.data.reader.size() <= 40
+        && request.resource.data.durations is list && request.resource.data.durations.size() <= 30
+        && request.resource.data.ready == false;
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ready']);
+      allow delete: if admin() || (request.auth != null && resource.data.uid == request.auth.uid);
+
+      match /parts/{n} {
+        allow read: if true;
+        allow create: if request.auth != null
+          && get(/databases/$(database)/documents/recordings/$(id)).data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['data','type'])
+          && request.resource.data.data is bytes && request.resource.data.data.size() < 1000000;
+        allow delete: if admin() || (request.auth != null
+          && get(/databases/$(database)/documents/recordings/$(id)).data.uid == request.auth.uid);
+      }
+    }
+  }
+}
