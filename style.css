@@ -306,3 +306,17 @@ input[type=range]{min-height:44px}
 .badge{font-style:normal;font-size:.72rem;font-weight:600;margin-inline-start:8px;padding:2px 8px;border:1.5px solid var(--accent);color:var(--accent);vertical-align:middle}
 .month{margin-top:12px}
 .theme{position:absolute!important}
+
+/* ===== כתיבה אישית ===== */
+.write{display:block;width:100%;min-height:38vh;margin-top:12px;font:inherit;font-size:1.15rem;line-height:1.8;padding:16px;border:1.5px solid rgba(15,37,87,.3);background:rgba(255,255,255,.72);color:var(--ink);resize:vertical;border-radius:0}
+.write:focus{outline:2px solid var(--accent);outline-offset:2px}
+.prompt{font-size:1.15rem;color:var(--mist);margin:16px 0 4px;line-height:1.6}
+.row-actions{display:grid;gap:12px;margin:18px 0 8px}
+.row-actions .primary{margin:0}
+.write-new{margin:6px 0 10px}
+.notes{list-style:none;display:grid;gap:10px;margin:10px 0 6px}
+.note-card{display:block;width:100%;text-align:start;padding:14px 16px;border:1.5px solid rgba(15,37,87,.25);background:rgba(255,255,255,.5)}
+.note-card small{display:block;color:var(--mist);margin-bottom:4px}
+.note-card span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;font-size:1.05rem;line-height:1.6}
+.player .write-after{margin-top:12px;width:100%;color:var(--ink);border-color:rgba(255,255,255,.4);background:transparent;min-height:48px}
+[data-theme=dark] .write,[data-theme=dark] .note-card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.3);color:#eef2fb}

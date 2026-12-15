@@ -422,6 +422,7 @@
       ring.querySelector('.done').setAttribute('stroke-dashoffset', 0);
       toggle.textContent = T('סיום'); toggle.onclick = null;
       var done = toggle.cloneNode(true); done.addEventListener('click', closeLayer); toggle.replaceWith(done);
+      done.parentNode.append(h('button', { type: 'button', class: 'ghost write-after', onclick: function () { writer(null, m ? m.name : '', m ? m.hue : 262); } }, T('לכתוב מה עלה')));
     }
 
     cleanup = function () {
@@ -573,6 +574,68 @@
   }
 
   /* ---------- יומן ---------- */
+  /* ---------- כתיבה אישית אחרי מדיטציה (נשמרת רק במכשיר) ---------- */
+  var KINDS = [['words', T('מילים')], ['poem', T('שיר')], ['free', T('כתיבה חופשית')]];
+  var PROMPTS = {
+    words: [T('איזו מילה אחת מתאימה לרגע הזה?'), T('שלוש מילים על איך אתם מרגישים עכשיו.'), T('מילה שרציתם לשמוע, ומילה שרציתם להניח.')],
+    poem: [T('כתבו כמה שורות על מה שעלה, בלי חרוזים ובלי לתקן.'), T('שיר קצר על הנשימה, או על השקט שנשאר.'), T('התחילו במשפט "עכשיו אני..." והמשיכו.')],
+    free: [T('מה עלה בכם במדיטציה? כתבו בלי לעצור ובלי לתקן.'), T('מה הרגשתם בגוף, ומה עבר בראש?'), T('מכתב קצר לעצמכם, להיום.')]
+  };
+  function getNotes() { return read('kd.notes', []); }
+  function putNote(n) {
+    var all = getNotes().filter(function (x) { return x.id !== n.id; });
+    if (n.text.trim()) all.unshift(n);
+    write('kd.notes', all.slice(0, 2000));
+  }
+  function dropNote(id) { write('kd.notes', getNotes().filter(function (x) { return x.id !== id; })); }
+  function writer(existing, medName, hue) {
+    var note = existing ? Object.assign({}, existing) : { id: 'n' + Date.now(), t: Date.now(), kind: 'free', text: '', med: medName || '' };
+    var pi = 0, deleted = false;
+    var prompt = h('p', { class: 'prompt' });
+    var ta = h('textarea', { class: 'write', rows: '9', 'aria-label': T('הכתיבה שלכם'), placeholder: T('כותבים כאן…'), oninput: function () { note.text = ta.value; save(); } });
+    ta.value = note.text;
+    var status = h('p', { class: 'note', role: 'status' });
+    var kindRow = chips(KINDS, note.kind, function (v) { note.kind = v; pi = 0; setPrompt(); save(); }, T('סוג הכתיבה'));
+    function setPrompt() { prompt.textContent = PROMPTS[note.kind][pi % 3]; }
+    function save() { if (!deleted) { putNote(note); status.textContent = note.text.trim() ? T('נשמר במכשיר הזה') : ''; } }
+    function leave() { save(); closeLayer(); if (tab === 'journal' || !existing) show('journal'); }
+    function shareText() {
+      return (note.text.trim() + '\n\n— ' + T('מרחב') + (note.med ? ' · ' + note.med : '') + ' · ' + new Date(note.t).toLocaleDateString(LOC));
+    }
+    function share() {
+      if (!note.text.trim()) return;
+      var text = shareText();
+      if (navigator.share) navigator.share({ text: text }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { status.textContent = T('הועתק, אפשר להדביק בכל מקום'); }, function () { status.textContent = T('לא הצלחתי להעתיק'); });
+    }
+    setPrompt();
+    openLayer('sheet', hue || 262, [
+      closeButton(leave),
+      h('div', { class: 'sheet-body' },
+        h('h2', {}, T('מה עלה?')),
+        h('p', { class: 'sub' }, note.med ? T('אחרי: ') + note.med : new Date(note.t).toLocaleDateString(LOC)),
+        kindRow, prompt,
+        h('button', { type: 'button', class: 'link', onclick: function () { pi++; setPrompt(); } }, T('רעיון אחר')),
+        ta, status,
+        h('div', { class: 'row-actions' },
+          h('button', { type: 'button', class: 'primary', onclick: share }, navigator.share ? T('לשתף') : T('להעתיק לשיתוף')),
+          h('button', { type: 'button', class: 'ghost', onclick: leave }, T('סיום'))),
+        existing ? h('button', { type: 'button', class: 'link', onclick: function () {
+          if (confirm(T('למחוק את הכתיבה הזו?'))) { deleted = true; dropNote(note.id); closeLayer(); show('journal'); }
+        } }, T('למחוק')) : null)
+    ]);
+    setTimeout(function () { if (!existing) ta.focus(); }, 300);
+  }
+
+  function notesList() {
+    var all = getNotes(), kinds = {}; KINDS.forEach(function (k) { kinds[k[0]] = k[1]; });
+    if (!all.length) return h('p', { class: 'note' }, T('אחרי מדיטציה אפשר לכתוב כאן מילים, שיר או כל מה שעלה. זה נשמר רק אצלכם.'));
+    return h('ul', { class: 'notes' }, all.map(function (n) {
+      return h('li', {}, h('button', { type: 'button', class: 'note-card', onclick: function () { writer(n, n.med, 262); } },
+        h('small', {}, new Date(n.t).toLocaleDateString(LOC) + ' · ' + kinds[n.kind] + (n.med ? ' · ' + n.med : '')),
+        h('span', {}, n.text)));
+    }));
+  }
   function journal() {
     var log = read('kd.log', []);
     function key(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
@@ -593,6 +656,8 @@
         h('div', {}, h('dt', {}, T('ימים ברצף')), h('dd', {}, String(streak))),
         h('div', {}, h('dt', {}, T('דקות בסך הכול')), h('dd', {}, String(total))),
         h('div', {}, h('dt', {}, T('ישיבות')), h('dd', {}, String(log.length)))),
+      h('button', { type: 'button', class: 'primary write-new', onclick: function () { writer(null, '', 262); } }, T('כתיבה חדשה')),
+      h('h3', {}, T('הכתיבה שלי')), notesList(),
       h('h3', {}, T('28 הימים האחרונים')), month,
       h('p', { class: 'note' }, (log.length ? '' : T('כל יום שתתרגלו יידלק כאן בעיגול. ')) + T('היומן נשמר רק במכשיר הזה.')));
   }
