@@ -428,3 +428,39 @@ html body li.item,html body li.item .row,html body .list .row{border-radius:0!im
 body::after{opacity:.34;background-image:var(--noise)}
 [data-theme=dark] body::after{opacity:.24}
 .sky::before{opacity:.8}
+
+/* ===== חיים יותר: אזמרגד, תכלת וגמל ===== */
+:root{--bg:#e9f1e6;--ink:#24413f;--mist:#5b7873;--accent:#23907d;--accent2:#c8955a;--rose:#d0826f;--soft:rgba(60,100,90,.28);--paper:rgba(252,246,230,.76);--line:rgba(60,100,90,.2);--shadow:0 10px 30px rgba(40,120,110,.18)}
+[data-theme=dark]{--accent:#e8c27a;--ink:#eee8d4;--mist:#9fc0b6}
+.sky{background:
+ radial-gradient(55vmax 30vmax at 80% 4%,rgba(255,226,150,.95),transparent 68%),
+ linear-gradient(#5faed3 0%,#8bcbdc 24%,#b4e0d8 48%,#e6e3b8 72%,#e9c98f 100%)}
+.sky::before{opacity:.95}
+.hills{height:32vh;animation:sway 26s ease-in-out infinite alternate}
+@keyframes sway{to{transform:translateX(-3%) scale(1.04,1)}}
+.hills path:nth-child(1){fill:#8fd0b0!important;opacity:.75!important}
+.hills path:nth-child(2){fill:#3fa583!important;opacity:.78!important}
+.hills path:nth-child(3){fill:#1f7a69!important;opacity:.85!important}
+#stars{display:block!important;opacity:.8}
+[data-theme=dark] .sky{background:radial-gradient(40vmax 22vmax at 80% 8%,rgba(240,196,120,.3),transparent 70%),linear-gradient(#0f2a3d 0%,#16424d 42%,#245450 78%,#4b5a45 100%)}
+[data-theme=dark] .hills path:nth-child(1){fill:#2c7f78!important;opacity:.6!important}
+[data-theme=dark] .hills path:nth-child(2){fill:#1b5a57!important;opacity:.78!important}
+[data-theme=dark] .hills path:nth-child(3){fill:#0f3a3d!important;opacity:.9!important}
+.bubble,.moon,.orb-core{background:var(--noise),
+ radial-gradient(circle at 30% 26%,rgba(255,252,238,.95) 0 5%,rgba(255,252,238,.32) 22%,transparent 44%),
+ radial-gradient(circle at 74% 82%,hsl(calc(var(--hue) + 30) 55% 48%/.6),transparent 62%),
+ radial-gradient(circle at 46% 44%,hsl(var(--hue) 58% 76%),hsl(var(--hue) 52% 58%));
+ background-size:220px 220px,auto,auto,auto;
+ box-shadow:inset 0 -9px 20px hsl(var(--hue) 55% 32%/.3),inset 0 5px 12px rgba(255,252,238,.6),0 12px 30px hsl(var(--hue) 55% 40%/.32)}
+.chips button[aria-pressed=true],.tabs button[aria-current]{background:linear-gradient(180deg,#2fa38d,#1f7f6e);border-color:#1f7f6e;color:#fffbea}
+[data-theme=dark] .chips button[aria-pressed=true],[data-theme=dark] .tabs button[aria-current]{background:#e8c27a;color:#1d2f30;border-color:#e8c27a}
+.primary,.view>.primary{background:linear-gradient(180deg,#34ad96,#1f7f6e)!important;box-shadow:0 8px 22px rgba(31,127,110,.38),inset 0 1px 0 rgba(255,255,255,.3)!important}
+[data-theme=dark] .primary{background:linear-gradient(180deg,#f1d38f,#d9ad5c)!important;color:#22302f!important}
+.chips button{background:rgba(255,250,235,.78)}
+.layer{background:radial-gradient(120% 52% at 50% 0%,hsl(var(--hue) 55% 82%),transparent 72%),linear-gradient(#f2f0dc,#e8eed8 60%,hsl(calc(var(--hue) + 20) 35% 85%))}
+.player{background:radial-gradient(110% 58% at 50% 0%,hsl(var(--hue) 45% 30%),transparent 74%),linear-gradient(#123343,#0d2230)}
+.month i.lit{background:radial-gradient(circle at 34% 30%,#fff3cf,#f0c56c 58%,#d89a3c)}
+.brand,.stats dd,.logo svg{color:var(--accent)}
+.logo svg{stroke:var(--accent)}.logo .dot{fill:var(--accent)}
+.hero .brand{color:var(--ink)}
+html body .item .fav{border-color:transparent!important;background:none!important}
