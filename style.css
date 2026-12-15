@@ -270,3 +270,10 @@ button:not(.orb),input,textarea,select,.voice,.tabs,.moon,.month i,.ring .done,d
 .item .fav{border-color:transparent}
 /* העיגולים נשארים עגולים, רק הכפתורים חדים */
 .moon,.moon.big,.month i{border-radius:50%!important}
+.lang{inset-inline-start:64px!important;font:600 .8rem Heebo,sans-serif;color:var(--ink);letter-spacing:.04em}
+html[dir=ltr] .hero{text-align:start}
+html[dir=ltr] body{letter-spacing:0}
+.hero .brand{margin-inline-start:112px;min-height:42px;display:flex;align-items:center}
+html[dir=ltr] .hero .orb{inset-inline-start:auto;inset-inline-end:-70px}
+html[dir=ltr] .hero h1{font-size:4.4rem;max-width:7ch;line-height:.95}
+.page-head{padding-top:46px}

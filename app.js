@@ -1,6 +1,9 @@
 (function () {
   'use strict';
+  if (window.applyLang) window.applyLang();
   var MEDS = window.MEDITATIONS;
+  function rid(m) { return window.LANG === 'en' ? m.id + '@en' : m.id; }
+  var LOC = window.LANG === 'en' ? 'en-US' : 'he-IL';
   var view = document.getElementById('view'), layer = document.getElementById('layer');
 
   /* ---------- כלים ---------- */
@@ -23,7 +26,7 @@
   function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
   function med(id) { return MEDS.filter(function (m) { return m.id === id; })[0]; }
   function clock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-  function mins(n) { return n === 1 ? 'דקה' : n + ' דקות'; }
+  function mins(n) { return n === 1 ? T('דקה') : n + T(' דקות'); }
 
   var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all' }, read('kd.prefs', {}));
   if (!Array.isArray(prefs.ambient)) prefs.ambient = prefs.ambient && prefs.ambient !== 'none' ? [prefs.ambient] : [];
@@ -44,7 +47,7 @@
     var preview = null, previewTimer = 0;
     function stopPreview() { clearTimeout(previewTimer); if (preview) { preview.stop(); preview = null; } }
     var bells = Object.keys(Sound.BELLS).map(function (k) { return [k, Sound.BELLS[k].name]; });
-    var row = h('div', { class: 'chips', role: 'group', 'aria-label': 'צלילי רקע' });
+    var row = h('div', { class: 'chips', role: 'group', 'aria-label': T('צלילי רקע') });
     Object.keys(Sound.AMBIENTS).forEach(function (k) {
       var b = h('button', { type: 'button', 'aria-pressed': String(prefs.ambient.indexOf(k) >= 0), onclick: function () {
         var on = prefs.ambient.indexOf(k) < 0;
@@ -55,11 +58,11 @@
       row.append(b);
     });
     return [
-      h('h3', {}, 'פעמון'),
-      chips(bells, prefs.bell, function (v) { setPref('bell', v); Sound.bell(v, 0, 'start'); }, 'סוג הפעמון'),
-      h('button', { type: 'button', class: 'link', onclick: function () { Sound.bell(prefs.bell, 0, 'end'); } }, 'לשמוע את פעמון הסיום'),
-      h('h3', {}, 'צלילי רקע (אפשר לערבב)'), row,
-      h('label', { class: 'range' }, 'עוצמת הרקע', h('input', { type: 'range', min: '0', max: '1', step: '.05', value: prefs.volume, oninput: function (e) {
+      h('h3', {}, T('פעמון')),
+      chips(bells, prefs.bell, function (v) { setPref('bell', v); Sound.bell(v, 0, 'start'); }, T('סוג הפעמון')),
+      h('button', { type: 'button', class: 'link', onclick: function () { Sound.bell(prefs.bell, 0, 'end'); } }, T('לשמוע את פעמון הסיום')),
+      h('h3', {}, T('צלילי רקע (אפשר לערבב)')), row,
+      h('label', { class: 'range' }, T('עוצמת הרקע'), h('input', { type: 'range', min: '0', max: '1', step: '.05', value: prefs.volume, oninput: function (e) {
         setPref('volume', +e.target.value); if (preview) preview.volume(prefs.volume);
       } }))
     ];
@@ -77,7 +80,7 @@
     if (cleanup) { cleanup(); cleanup = null; }
     layer.hidden = true; layer.innerHTML = ''; document.body.classList.remove('locked');
   }
-  function closeButton(fn) { return h('button', { type: 'button', class: 'close', 'aria-label': 'סגירה', onclick: fn || closeLayer }, '✕'); }
+  function closeButton(fn) { return h('button', { type: 'button', class: 'close', 'aria-label': T('סגירה'), onclick: fn || closeLayer }, '✕'); }
 
   /* ---------- מסכים ---------- */
   var tab = 'home';
@@ -94,16 +97,16 @@
 
   function greeting() {
     var hr = new Date().getHours();
-    if (hr >= 5 && hr < 12) return ['בוקר טוב', 'modeh'];
-    if (hr >= 12 && hr < 17) return ['צהריים שקטים', 'breathing'];
-    if (hr >= 17 && hr < 21) return ['ערב טוב', 'candle'];
-    return ['לילה טוב', 'sleep'];
+    if (hr >= 5 && hr < 12) return [T('בוקר טוב'), 'modeh'];
+    if (hr >= 12 && hr < 17) return [T('צהריים שקטים'), 'breathing'];
+    if (hr >= 17 && hr < 21) return [T('ערב טוב'), 'candle'];
+    return [T('לילה טוב'), 'sleep'];
   }
 
   var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9-9.4C2 7.800 4.200 5 7.200 5c1.900 0 3.700 1 4.800 2.700C13.100 6 14.900 5 16.800 5c3 0 5.200 2.800 4.200 6.100-1.500 4.800-9 9.400-9 9.400Z"/></svg>';
   function isFav(id) { return (prefs.favs || []).indexOf(id) >= 0; }
   function favButton(m, cls, after) {
-    var b = h('button', { type: 'button', class: cls, 'aria-pressed': String(isFav(m.id)), 'aria-label': 'מועדף: ' + m.name, html: HEART, onclick: function (e) {
+    var b = h('button', { type: 'button', class: cls, 'aria-pressed': String(isFav(m.id)), 'aria-label': T('מועדף: ') + m.name, html: HEART, onclick: function (e) {
       e.stopPropagation();
       var f = (prefs.favs || []).filter(function (x) { return x !== m.id; });
       if (!isFav(m.id)) f.push(m.id);
@@ -114,7 +117,7 @@
   }
   function row(m, onClick, after) {
     return h('li', { class: 'item' }, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
-      h('span', { class: 'row-min' }, h('b', {}, String(m.min)), h('i', {}, 'דק׳')),
+      h('span', { class: 'row-min' }, h('b', {}, String(m.min)), h('i', {}, T('דק׳'))),
       h('span', { class: 'row-text' }, h('strong', {}, m.name), h('small', {}, m.sub)),
       h('span', { class: 'moon', 'aria-hidden': 'true' })), favButton(m, 'fav', after));
   }
@@ -128,18 +131,18 @@
       shown.forEach(function (m) {
         list.append(row(m, function () { detail(m); }, cat === 'fav' ? function () { fill('fav'); } : null));
       });
-      note.textContent = cat === 'fav' && !shown.length ? 'עוד אין מועדפים. לחצו על הלב ליד מדיטציה כדי לשמור אותה כאן.' : cat === 'jewish'
-        ? 'תרגולים מהמסורת היהודית, בניסוח חדש. רובם בהשראת השיטות שתיאר אריה קפלן בספרו Jewish Meditation, ואינם ציטוט ממנו.'
+      note.textContent = cat === 'fav' && !shown.length ? T('עוד אין מועדפים. לחצו על הלב ליד מדיטציה כדי לשמור אותה כאן.') : cat === 'jewish'
+        ? T('תרגולים מהמסורת היהודית, בניסוח חדש. רובם בהשראת השיטות שתיאר אריה קפלן בספרו Jewish Meditation, ואינם ציטוט ממנו.')
         : '';
     }
     view.append(
       h('header', { class: 'hero' },
-        h('p', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true', html: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10.5" pathLength="100" stroke-dasharray="84 16" transform="rotate(-62 14 14)"/><circle class="dot" cx="21.6" cy="6.6" r="1.7"/></svg>' }), 'מרחב'),
-        h('button', { type: 'button', class: 'orb', hue: suggested.hue, 'aria-label': 'להתחיל: ' + suggested.name, onclick: function () { detail(suggested); } },
+        h('p', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true', html: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10.5" pathLength="100" stroke-dasharray="84 16" transform="rotate(-62 14 14)"/><circle class="dot" cx="21.6" cy="6.6" r="1.7"/></svg>' }), T('מרחב')),
+        h('button', { type: 'button', class: 'orb', hue: suggested.hue, 'aria-label': T('להתחיל: ') + suggested.name, onclick: function () { detail(suggested); } },
           h('span', { class: 'orb-core' })),
         h('h1', {}, g[0]),
-        h('p', {}, 'מתאים לעכשיו: ', h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
-      chips([window.CATEGORIES[0], ['fav', 'מועדפים']].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, 'סינון'),
+        h('p', {}, T('מתאים לעכשיו: '), h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
+      chips([window.CATEGORIES[0], ['fav', T('מועדפים')]].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, T('סינון')),
       list, note);
     fill(prefs.cat);
   }
@@ -147,8 +150,8 @@
   /* ---------- פרטי מדיטציה ---------- */
   function detail(m) {
     var minutes = m.min, voice = null;
-    var voices = h('div', { class: 'voices' }, h('p', { class: 'muted' }, 'טוען הקלטות…'));
-    var startBtn = h('button', { type: 'button', class: 'primary', onclick: function () { start(); } }, 'להתחיל');
+    var voices = h('div', { class: 'voices' }, h('p', { class: 'muted' }, T('טוען הקלטות…')));
+    var startBtn = h('button', { type: 'button', class: 'primary', onclick: function () { start(); } }, T('להתחיל'));
     var status = h('p', { class: 'muted', role: 'status' });
     var closed = false;
 
@@ -161,22 +164,22 @@
         } }, h('strong', {}, title), h('small', {}, meta));
         var line = h('div', { class: 'voice-line' }, b);
         if (rec && rec.mine) line.append(h('button', { type: 'button', class: 'del', onclick: function () {
-          if (confirm('למחוק את ההקלטה של ' + rec.reader + '?')) Store.remove(rec).then(refresh, function () { status.textContent = 'המחיקה לא הצליחה. נסו שוב.'; });
-        } }, 'מחיקה'));
+          if (confirm(T('למחוק את ההקלטה של ') + rec.reader + '?')) Store.remove(rec).then(refresh, function () { status.textContent = T('המחיקה לא הצליחה. נסו שוב.'); });
+        } }, T('מחיקה')));
         voices.append(line);
       }
       if (voice) voice = list.filter(function (r) { return r.id === voice.id; })[0] || null;
       if (!voice && list.length) voice = list[0];
       list.forEach(function (r) {
-        option(r, 'בקולו של ' + r.reader, (r.where === 'cloud' ? 'משותף לכולם' : 'שמור במכשיר הזה') + ' · ' + new Date(r.created).toLocaleDateString('he-IL'));
+        option(r, T('בקולו של ') + r.reader, (r.where === 'cloud' ? T('משותף לכולם') : T('שמור במכשיר הזה')) + ' · ' + new Date(r.created).toLocaleDateString(LOC));
       });
-      option(null, 'בלי קול', 'הטקסט מופיע על המסך, שורה אחר שורה');
+      option(null, T('בלי קול'), T('הטקסט מופיע על המסך, שורה אחר שורה'));
     }
-    function refresh() { Store.list(m.id).then(function (l) { if (!closed) renderVoices(l); }); }
+    function refresh() { Store.list(rid(m)).then(function (l) { if (!closed) renderVoices(l); }); }
 
     function start() {
       Sound.reset(); var ctx = Sound.get();   /* בתוך הלחיצה, כדי שהדפדפן ירשה צליל */
-      startBtn.disabled = true; status.textContent = voice ? 'מביא את ההקלטה…' : '';
+      startBtn.disabled = true; status.textContent = voice ? T('מביא את ההקלטה…') : '';
       var load = voice
         ? Store.load(voice).then(function (blobs) {
             return Promise.all(blobs.map(function (b) {
@@ -185,7 +188,7 @@
           })
         : Promise.resolve(null);
       load.then(function (buffers) { if (!closed) player(m, minutes * 60, buffers, voice && voice.reader); },
-        function () { startBtn.disabled = false; status.textContent = 'לא הצלחתי לנגן את ההקלטה הזו בדפדפן הזה. בחרו קול אחר או "בלי קול".'; });
+        function () { startBtn.disabled = false; status.textContent = T('לא הצלחתי לנגן את ההקלטה הזו בדפדפן הזה. בחרו קול אחר או "בלי קול".'); });
     }
 
     var durations = [3, 5, 10, 12, 15, 20, 30];
@@ -197,12 +200,12 @@
       h('div', { class: 'sheet-body' },
         h('span', { class: 'moon big', 'aria-hidden': 'true' }),
         h('h2', {}, m.name), h('p', { class: 'sub' }, m.sub),
-        h('h3', {}, 'כמה זמן'),
-        chips(durations.map(function (d) { return [d, d + ' דק׳']; }), minutes, function (v) { minutes = v; }, 'משך'),
-        h('h3', {}, 'מי מקריא'), voices,
-        h('button', { type: 'button', class: 'link', onclick: function () { recorder(m); } }, 'להקליט את המדיטציה בקולי'),
+        h('h3', {}, T('כמה זמן')),
+        chips(durations.map(function (d) { return [d, d + T(' דק׳')]; }), minutes, function (v) { minutes = v; }, T('משך')),
+        h('h3', {}, T('מי מקריא')), voices,
+        h('button', { type: 'button', class: 'link', onclick: function () { recorder(m); } }, T('להקליט את המדיטציה בקולי')),
         soundControls(),
-        h('details', {}, h('summary', {}, 'לקרוא את כל ההדרכה'), m.lines.map(function (l) { return h('p', { class: 'script' }, l[0]); })),
+        h('details', {}, h('summary', {}, T('לקרוא את כל ההדרכה')), m.lines.map(function (l) { return h('p', { class: 'script' }, l[0]); })),
         h('div', { class: 'dock' }, status, startBtn))
     ]);
     cleanup = function () { closed = true; };
@@ -213,7 +216,7 @@
   /* פורסים את השורות על פני הזמן שנבחר: זמן הדיבור קבוע, והשקט מתחלק לפי המשקלים */
   function plan(m, total, buffers) {
     var lead = 5;
-    var speak = m.lines.map(function (l, i) { return buffers ? buffers[i].duration : Math.max(4, l[0].length / 11); });
+    var speak = m.lines.map(function (l, i) { return buffers ? buffers[i].duration : Math.max(4, l[0].length / (window.LANG === 'en' ? 14 : 11)); });
     var weight = m.lines.reduce(function (s, l, i) { return s + (i < m.lines.length - 1 ? l[1] : 0); }, 0);
     var free = total - lead - speak.reduce(function (a, b) { return a + b; }, 0) - 3;
     var at = lead, cues = m.lines.map(function (l, i) {
@@ -242,7 +245,7 @@
 
     var time = h('div', { class: 'time', role: 'timer', dir: 'ltr' }, clock(total));
     var phase = h('div', { class: 'phase' });
-    var line = h('p', { class: 'line', 'aria-live': 'polite' }, m ? '' : 'יושבים בשקט. הפעמון יקרא לכם.');
+    var line = h('p', { class: 'line', 'aria-live': 'polite' }, m ? '' : T('יושבים בשקט. הפעמון יקרא לכם.'));
     var halo = h('div', { class: 'halo' }, h('span', { class: 'orb-core' }));
     if (m && m.scene === 'candle') halo = h('div', { class: 'halo plain' }, candle());
     var R = 47, C = 2 * Math.PI * R;
@@ -250,13 +253,13 @@
     ring.append(halo);
     var toggle = h('button', { type: 'button', class: 'primary', onclick: function () {
       if (ctx.state === 'running') ctx.suspend().then(sync); else ctx.resume().then(sync);
-    } }, 'להשהות');
-    function sync() { toggle.textContent = ctx.state === 'running' ? 'להשהות' : 'להמשיך'; layer.classList.toggle('paused', ctx.state !== 'running'); }
+    } }, T('להשהות'));
+    function sync() { toggle.textContent = ctx.state === 'running' ? T('להשהות') : T('להמשיך'); layer.classList.toggle('paused', ctx.state !== 'running'); }
     ctx.onstatechange = sync;
 
     openLayer('player', m ? m.hue : 262, [
       closeButton(function () { closeLayer(); }),
-      h('header', {}, h('h2', {}, m ? m.name : 'שעון מדיטציה'), h('small', {}, reader ? 'בקולו של ' + reader : '')),
+      h('header', {}, h('h2', {}, m ? m.name : T('שעון מדיטציה')), h('small', {}, reader ? T('בקולו של ') + reader : '')),
       ring, phase, time, line,
       h('div', { class: 'controls' }, toggle)
     ]);
@@ -275,7 +278,7 @@
       time.textContent = clock(total - Math.max(0, el));
       ring.querySelector('.done').setAttribute('stroke-dashoffset', C * (1 - Math.max(0, el) / total));
       var b = Math.max(0, el) % cycle;
-      var label = b < breath[0] ? 'שאיפה' : b < breath[0] + breath[1] ? 'עצירה' : 'נשיפה';
+      var label = b < breath[0] ? T('שאיפה') : b < breath[0] + breath[1] ? T('עצירה') : T('נשיפה');
       if (phase.textContent !== label) phase.textContent = label;
       var scale = b < breath[0] ? b / breath[0] : b < breath[0] + breath[1] ? 1 : 1 - (b - breath[0] - breath[1]) / breath[2];
       halo.style.setProperty('--breath', (.5 - Math.cos(Math.PI * scale) / 2).toFixed(3));
@@ -289,9 +292,9 @@
       finished = true; clearInterval(timer);
       var log = read('kd.log', []); log.push({ t: Date.now(), min: Math.round(total / 60), id: m ? m.id : 'timer' }); write('kd.log', log.slice(-1000));
       if (amb) amb.volume(0);
-      time.textContent = '0:00'; phase.textContent = ''; line.textContent = 'סיימתם. הישארו עוד רגע עם השקט לפני שאתם קמים.'; line.classList.add('in');
+      time.textContent = '0:00'; phase.textContent = ''; line.textContent = T('סיימתם. הישארו עוד רגע עם השקט לפני שאתם קמים.'); line.classList.add('in');
       ring.querySelector('.done').setAttribute('stroke-dashoffset', 0);
-      toggle.textContent = 'סיום'; toggle.onclick = null;
+      toggle.textContent = T('סיום'); toggle.onclick = null;
       var done = toggle.cloneNode(true); done.addEventListener('click', closeLayer); toggle.replaceWith(done);
     }
 
@@ -304,52 +307,52 @@
   /* ---------- שעון ---------- */
   function timerScreen() {
     var out = h('output', {}, mins(prefs.minutes));
-    var dial = h('input', { type: 'range', min: '1', max: '60', value: prefs.minutes, 'aria-label': 'משך בדקות', oninput: function (e) {
+    var dial = h('input', { type: 'range', min: '1', max: '60', value: prefs.minutes, 'aria-label': T('משך בדקות'), oninput: function (e) {
       setPref('minutes', +e.target.value); out.textContent = mins(prefs.minutes);
     } });
     view.append(
-      h('header', { class: 'page-head' }, h('h1', {}, 'שעון מדיטציה'), h('p', {}, 'פעמון לפתיחה, שקט, ופעמון מיוחד לסיום.')),
+      h('header', { class: 'page-head' }, h('h1', {}, T('שעון מדיטציה')), h('p', {}, T('פעמון לפתיחה, שקט, ופעמון מיוחד לסיום.'))),
       h('div', { class: 'dial' }, out, dial),
-      h('h3', {}, 'פעמון ביניים'),
-      chips([[0, 'בלי'], [1, 'כל דקה'], [3, 'כל 3 דקות'], [5, 'כל 5 דקות'], [10, 'כל 10 דקות']], prefs.interval, function (v) { setPref('interval', v); }, 'פעמון ביניים'),
+      h('h3', {}, T('פעמון ביניים')),
+      chips([[0, T('בלי')], [1, T('כל דקה')], [3, T('כל 3 דקות')], [5, T('כל 5 דקות')], [10, T('כל 10 דקות')]], prefs.interval, function (v) { setPref('interval', v); }, T('פעמון ביניים')),
       h('div', {}, soundControls()),
-      h('button', { type: 'button', class: 'primary', onclick: function () { Sound.reset(); Sound.get(); player(null, prefs.minutes * 60); } }, 'להתחיל לשבת'),
-      h('p', { class: 'note' }, 'השאירו את המסך דולק. נעילה של הטלפון עלולה להשתיק את הפעמון.'));
+      h('button', { type: 'button', class: 'primary', onclick: function () { Sound.reset(); Sound.get(); player(null, prefs.minutes * 60); } }, T('להתחיל לשבת')),
+      h('p', { class: 'note' }, T('השאירו את המסך דולק. נעילה של הטלפון עלולה להשתיק את הפעמון.')));
   }
 
   /* ---------- אולפן ---------- */
   function studio() {
     view.append(
-      h('header', { class: 'page-head' }, h('h1', {}, 'הקלטה בקול שלכם'), h('p', {}, 'בוחרים מדיטציה וקוראים שורה אחר שורה. את השקט בין השורות האתר מוסיף לבד, לפי הזמן שהמתרגל בוחר.')),
-      h('p', { class: 'note' }, Store.shared ? 'הקלטה שתשמרו תהיה זמינה לכל מי שנכנס לאתר.' : 'כרגע הקלטה נשמרת רק במכשיר הזה. שיתוף לכולם עוד לא חובר.'),
+      h('header', { class: 'page-head' }, h('h1', {}, T('הקלטה בקול שלכם')), h('p', {}, T('בוחרים מדיטציה וקוראים שורה אחר שורה. את השקט בין השורות האתר מוסיף לבד, לפי הזמן שהמתרגל בוחר.'))),
+      h('p', { class: 'note' }, Store.shared ? T('הקלטה שתשמרו תהיה זמינה לכל מי שנכנס לאתר.') : T('כרגע הקלטה נשמרת רק במכשיר הזה. שיתוף לכולם עוד לא חובר.')),
       h('ul', { class: 'list' }, MEDS.map(function (m) { return row(m, function () { recorder(m); }); })));
   }
 
   function recorder(m) {
     if (!(navigator.mediaDevices && window.MediaRecorder)) {
-      openLayer('sheet', m.hue, [closeButton(), h('div', { class: 'sheet-body' }, h('h2', {}, 'הדפדפן הזה לא יודע להקליט'), h('p', {}, 'פתחו את האתר ב־Safari או ב־Chrome עדכניים.'))]);
+      openLayer('sheet', m.hue, [closeButton(), h('div', { class: 'sheet-body' }, h('h2', {}, T('הדפדפן הזה לא יודע להקליט')), h('p', {}, T('פתחו את האתר ב־Safari או ב־Chrome עדכניים.')))]);
       return;
     }
     var blobs = [], durs = [], i = 0, stream = null, rec = null, since = 0, meterCtx = null, raf = 0, url = null, alive = true, limit = 0;
     var count = h('p', { class: 'muted' }), bar = h('div', { class: 'progress' }, m.lines.map(function () { return h('i'); }));
     var line = h('p', { class: 'line in' }), meter = h('div', { class: 'meter' }, h('i'));
     var audio = h('audio', { controls: true, hidden: true });
-    var msg = h('p', { class: 'muted', role: 'status' }, 'שבו במקום שקט, קרוב למיקרופון, וקראו לאט ובנחת.');
-    var recBtn = h('button', { type: 'button', class: 'rec', onclick: toggle }, 'להקליט');
-    var prev = h('button', { type: 'button', class: 'ghost', onclick: function () { go(i - 1); } }, 'הקודמת');
-    var next = h('button', { type: 'button', class: 'ghost', onclick: function () { if (i < m.lines.length - 1) go(i + 1); else finishScreen(); } }, 'הבאה');
+    var msg = h('p', { class: 'muted', role: 'status' }, T('שבו במקום שקט, קרוב למיקרופון, וקראו לאט ובנחת.'));
+    var recBtn = h('button', { type: 'button', class: 'rec', onclick: toggle }, T('להקליט'));
+    var prev = h('button', { type: 'button', class: 'ghost', onclick: function () { go(i - 1); } }, T('הקודמת'));
+    var next = h('button', { type: 'button', class: 'ghost', onclick: function () { if (i < m.lines.length - 1) go(i + 1); else finishScreen(); } }, T('הבאה'));
     var body = h('div', { class: 'sheet-body studio' },
       h('h2', {}, m.name), count, bar, line, meter, recBtn, audio, msg, h('div', { class: 'pair' }, prev, next));
 
     function go(n) {
-      i = n; count.textContent = 'שורה ' + (i + 1) + ' מתוך ' + m.lines.length; line.textContent = m.lines[i][0];
+      i = n; count.textContent = T('שורה ') + (i + 1) + T(' מתוך ') + m.lines.length; line.textContent = m.lines[i][0];
       [].forEach.call(bar.children, function (d, k) { d.className = blobs[k] ? 'got' : ''; if (k === i) d.classList.add('now'); });
-      recBtn.textContent = blobs[i] ? 'להקליט מחדש' : 'להקליט';
+      recBtn.textContent = blobs[i] ? T('להקליט מחדש') : T('להקליט');
       audio.hidden = !blobs[i];
       if (url) URL.revokeObjectURL(url);
       if (blobs[i]) { url = URL.createObjectURL(blobs[i]); audio.src = url; } else audio.removeAttribute('src');
       prev.disabled = i === 0; next.disabled = !blobs[i];
-      next.textContent = i === m.lines.length - 1 ? 'לשמירה' : 'הבאה';
+      next.textContent = i === m.lines.length - 1 ? T('לשמירה') : T('הבאה');
     }
     function level() {
       var an = meterCtx.createAnalyser(), data;
@@ -381,43 +384,43 @@
           if (!alive) return;
           var blob = new Blob(chunks, { type: rec.mimeType });
           recBtn.classList.remove('on'); prev.disabled = false;
-          if (blob.size > 950000) msg.textContent = 'השורה ארוכה מדי. הקליטו אותה שוב, בפחות מדקה וחצי.';
-          else { blobs[index] = blob; durs[index] = Math.round((Date.now() - since) / 100) / 10; msg.textContent = 'נשמעת טוב? אפשר לשמוע, להקליט מחדש או להמשיך.'; }
+          if (blob.size > 950000) msg.textContent = T('השורה ארוכה מדי. הקליטו אותה שוב, בפחות מדקה וחצי.');
+          else { blobs[index] = blob; durs[index] = Math.round((Date.now() - since) / 100) / 10; msg.textContent = T('נשמעת טוב? אפשר לשמוע, להקליט מחדש או להמשיך.'); }
           go(index);
         };
         rec.start(); since = Date.now(); limit = setTimeout(function () { if (rec.state === 'recording') rec.stop(); }, 90000);
-        recBtn.disabled = false; recBtn.classList.add('on'); recBtn.textContent = 'לעצור'; prev.disabled = next.disabled = true; audio.hidden = true;
-        msg.textContent = 'מקליט. קראו את השורה, ואז לחצו לעצור.';
+        recBtn.disabled = false; recBtn.classList.add('on'); recBtn.textContent = T('לעצור'); prev.disabled = next.disabled = true; audio.hidden = true;
+        msg.textContent = T('מקליט. קראו את השורה, ואז לחצו לעצור.');
       }).catch(function (err) {
         if (!alive) return;
         var n = err && err.name || 'Error';
         recBtn.disabled = false; stream = null;
         msg.textContent = (n === 'NotAllowedError' || n === 'SecurityError')
-          ? 'המיקרופון חסום לאתר הזה. באייפון: הגדרות, Safari, מיקרופון, ובחרו "שאל". או לחצו על אAא בשורת הכתובת, הגדרות האתר, מיקרופון, אפשר. (' + n + ')'
-          : n === 'NotFoundError' ? 'לא נמצא מיקרופון במכשיר. (' + n + ')'
-          : 'ההקלטה לא התחילה. (' + n + (err && err.message ? ': ' + err.message : '') + ')';
+          ? T('המיקרופון חסום לאתר הזה. באייפון: הגדרות, Safari, מיקרופון, ובחרו "שאל". או לחצו על אAא בשורת הכתובת, הגדרות האתר, מיקרופון, אפשר. (') + n + ')'
+          : n === 'NotFoundError' ? T('לא נמצא מיקרופון במכשיר. (') + n + ')'
+          : T('ההקלטה לא התחילה. (') + n + (err && err.message ? ': ' + err.message : '') + ')';
       });
     }
     function finishScreen() {
-      var name = h('input', { type: 'text', maxlength: '30', placeholder: 'השם שיוצג', value: read('kd.name', '') });
+      var name = h('input', { type: 'text', maxlength: '30', placeholder: T('השם שיוצג'), value: read('kd.name', '') });
       var agree = h('input', { type: 'checkbox' });
       var status = h('p', { class: 'muted', role: 'status' });
       var save = h('button', { type: 'button', class: 'primary', onclick: function () {
         var reader = name.value.trim();
-        if (!reader) { status.textContent = 'כתבו שם, כדי שידעו מי מקריא.'; return; }
-        if (Store.shared && !agree.checked) { status.textContent = 'כדי לשתף, סמנו את תיבת ההסכמה.'; return; }
-        write('kd.name', reader); save.disabled = true; status.textContent = 'שומר…';
-        Store.save({ medId: m.id, reader: reader, lines: m.lines.length, durations: durs }, blobs).then(function () { detail(m); },
-          function () { save.disabled = false; status.textContent = 'השמירה לא הצליחה. בדקו את החיבור או את המקום הפנוי ונסו שוב.'; });
-      } }, Store.shared ? 'לשתף את ההקלטה' : 'לשמור במכשיר');
+        if (!reader) { status.textContent = T('כתבו שם, כדי שידעו מי מקריא.'); return; }
+        if (Store.shared && !agree.checked) { status.textContent = T('כדי לשתף, סמנו את תיבת ההסכמה.'); return; }
+        write('kd.name', reader); save.disabled = true; status.textContent = T('שומר…');
+        Store.save({ medId: rid(m), reader: reader, lines: m.lines.length, durations: durs }, blobs).then(function () { detail(m); },
+          function () { save.disabled = false; status.textContent = T('השמירה לא הצליחה. בדקו את החיבור או את המקום הפנוי ונסו שוב.'); });
+      } }, Store.shared ? T('לשתף את ההקלטה') : T('לשמור במכשיר'));
       body.innerHTML = '';
-      body.append(h('h2', {}, 'ההקלטה מוכנה'), h('p', {}, m.name + ', ' + m.lines.length + ' שורות בקולכם.'),
-        h('label', { class: 'field' }, 'שם המקריא', name),
-        Store.shared ? h('label', { class: 'check' }, agree, 'אני מסכים שכל מי שנכנס לאתר יוכל לשמוע את ההקלטה.') : '',
+      body.append(h('h2', {}, T('ההקלטה מוכנה')), h('p', {}, m.name + ', ' + m.lines.length + T(' שורות בקולכם.')),
+        h('label', { class: 'field' }, T('שם המקריא'), name),
+        Store.shared ? h('label', { class: 'check' }, agree, T('אני מסכים שכל מי שנכנס לאתר יוכל לשמוע את ההקלטה.')) : '',
         status, save);
     }
     openLayer('sheet', m.hue, [closeButton(function () {
-      if (!blobs.length || confirm('לצאת? ההקלטה עוד לא נשמרה.')) closeLayer();
+      if (!blobs.length || confirm(T('לצאת? ההקלטה עוד לא נשמרה.'))) closeLayer();
     }), body]);
     cleanup = function () {
       alive = false; clearTimeout(limit); cancelAnimationFrame(raf);
@@ -437,20 +440,20 @@
     if (!byDay[key(d)]) d.setDate(d.getDate() - 1);
     while (byDay[key(d)]) { streak++; d.setDate(d.getDate() - 1); }
     var total = log.reduce(function (s, e) { return s + e.min; }, 0);
-    var month = h('div', { class: 'month', role: 'img', 'aria-label': 'ימי תרגול בארבעת השבועות האחרונים' });
+    var month = h('div', { class: 'month', role: 'img', 'aria-label': T('ימי תרגול בארבעת השבועות האחרונים') });
     for (var i = 27; i >= 0; i--) {
       var day = new Date(); day.setDate(day.getDate() - i);
       var v = byDay[key(day)] || 0;
-      month.append(h('i', { class: v ? 'lit' : '', style: v ? 'opacity:' + Math.min(1, .45 + v / 30) : null, title: day.toLocaleDateString('he-IL') + ': ' + mins(v) }));
+      month.append(h('i', { class: v ? 'lit' : '', style: v ? 'opacity:' + Math.min(1, .45 + v / 30) : null, title: day.toLocaleDateString(LOC) + ': ' + mins(v) }));
     }
     view.append(
-      h('header', { class: 'page-head' }, h('h1', {}, 'יומן'), h('p', {}, log.length ? 'כל נקודת אור היא יום שבו עצרתם.' : 'אחרי המדיטציה הראשונה תידלק כאן נקודת אור.')),
+      h('header', { class: 'page-head' }, h('h1', {}, T('יומן')), h('p', {}, log.length ? T('כל נקודת אור היא יום שבו עצרתם.') : T('אחרי המדיטציה הראשונה תידלק כאן נקודת אור.'))),
       h('dl', { class: 'stats' },
-        h('div', {}, h('dt', {}, 'ימים ברצף'), h('dd', {}, String(streak))),
-        h('div', {}, h('dt', {}, 'דקות בסך הכול'), h('dd', {}, String(total))),
-        h('div', {}, h('dt', {}, 'ישיבות'), h('dd', {}, String(log.length)))),
+        h('div', {}, h('dt', {}, T('ימים ברצף')), h('dd', {}, String(streak))),
+        h('div', {}, h('dt', {}, T('דקות בסך הכול')), h('dd', {}, String(total))),
+        h('div', {}, h('dt', {}, T('ישיבות')), h('dd', {}, String(log.length)))),
       month,
-      h('p', { class: 'note' }, 'היומן נשמר רק במכשיר הזה.'));
+      h('p', { class: 'note' }, T('היומן נשמר רק במכשיר הזה.')));
   }
 
   /* ---------- שמיים ---------- */
@@ -480,4 +483,16 @@
   });
   show('home');
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  /* ---------- שפה ---------- */
+  (function () {
+    var en = window.LANG === 'en';
+    [].forEach.call(document.querySelectorAll('#tabs span'), function (s) { s.textContent = T(s.textContent); });
+    document.getElementById('tabs').setAttribute('aria-label', T('ניווט'));
+    var th = document.getElementById('theme'); th.setAttribute('aria-label', T('מעבר בין מצב בהיר לכהה'));
+    document.title = T('מרחב · מדיטציות מודרכות');
+    var d = document.querySelector('meta[name=description]'); if (d) d.content = T('מקום שקט להאט בו: מדיטציות מודרכות בעברית, הקלטה בקול שלכם, שעון ופעמון.');
+    var lb = document.getElementById('lang'); lb.textContent = en ? 'עב' : 'EN'; lb.setAttribute('aria-label', en ? 'עברית' : 'English'); lb.lang = en ? 'he' : 'en';
+    lb.addEventListener('click', function () { window.setLang(en ? 'he' : 'en'); });
+  })();
 })();

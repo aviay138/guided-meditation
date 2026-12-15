@@ -1,0 +1,68 @@
+/* Language: Hebrew (default for Hebrew browsers) or English. T('עברית') returns the English text when English is on. */
+(function () {
+  var saved = null;
+  try { saved = (JSON.parse(localStorage.getItem('kd.prefs') || '{}') || {}).lang; } catch (e) {}
+  var lang = saved || ((navigator.language || 'en').slice(0, 2) === 'he' ? 'he' : 'en');
+  var EN = {
+    'דקה': '1 min', ' דקות': ' min', 'צלילי רקע': 'Background sounds', 'פעמון': 'Bell', 'סוג הפעמון': 'Bell type',
+    'לשמוע את פעמון הסיום': 'Hear the closing bell', 'צלילי רקע (אפשר לערבב)': 'Background sounds (mix as many as you like)', 'עוצמת הרקע': 'Background volume',
+    'סגירה': 'Close', 'בוקר טוב': 'Good morning', 'צהריים שקטים': 'A quiet noon', 'ערב טוב': 'Good evening', 'לילה טוב': 'Good night',
+    'מועדף: ': 'Favorite: ', 'דק׳': 'min', 'עוד אין מועדפים. לחצו על הלב ליד מדיטציה כדי לשמור אותה כאן.': 'No favorites yet. Tap the heart next to a meditation to keep it here.',
+    'תרגולים מהמסורת היהודית, בניסוח חדש. רובם בהשראת השיטות שתיאר אריה קפלן בספרו Jewish Meditation, ואינם ציטוט ממנו.': 'Practices from the Jewish tradition, in fresh wording. Most are inspired by methods Aryeh Kaplan described in his book Jewish Meditation, and are not quotations from it.',
+    'מרחב': 'Merhav', 'להתחיל: ': 'Start: ', 'מתאים לעכשיו: ': 'Right for now: ', 'מועדפים': 'Favorites', 'סינון': 'Filter',
+    'טוען הקלטות…': 'Loading recordings…', 'להתחיל': 'Begin', 'למחוק את ההקלטה של ': 'Delete the recording by ', 'המחיקה לא הצליחה. נסו שוב.': 'Could not delete. Try again.',
+    'מחיקה': 'Delete', 'בקולו של ': 'Read by ', 'משותף לכולם': 'Shared with everyone', 'שמור במכשיר הזה': 'Saved on this device', 'בלי קול': 'No voice',
+    'הטקסט מופיע על המסך, שורה אחר שורה': 'The text appears on screen, line by line', 'מביא את ההקלטה…': 'Fetching the recording…',
+    'לא הצלחתי לנגן את ההקלטה הזו בדפדפן הזה. בחרו קול אחר או "בלי קול".': 'This recording could not be played in this browser. Choose another voice or "No voice".',
+    'כמה זמן': 'How long', ' דק׳': ' min', 'משך': 'Duration', 'מי מקריא': 'Who reads', 'להקליט את המדיטציה בקולי': 'Record this meditation in my voice',
+    'לקרוא את כל ההדרכה': 'Read the whole script', 'יושבים בשקט. הפעמון יקרא לכם.': 'Sitting in silence. The bell will call you.', 'להשהות': 'Pause', 'להמשיך': 'Resume',
+    'שעון מדיטציה': 'Meditation timer', 'שאיפה': 'Breathe in', 'עצירה': 'Hold', 'נשיפה': 'Breathe out',
+    'סיימתם. הישארו עוד רגע עם השקט לפני שאתם קמים.': 'You are done. Stay a moment longer in the quiet before you get up.', 'סיום': 'Done',
+    'משך בדקות': 'Duration in minutes', 'פעמון לפתיחה, שקט, ופעמון מיוחד לסיום.': 'An opening bell, silence, and a special bell to close.', 'פעמון ביניים': 'Interval bell',
+    'בלי': 'None', 'כל דקה': 'Every minute', 'כל 3 דקות': 'Every 3 min', 'כל 5 דקות': 'Every 5 min', 'כל 10 דקות': 'Every 10 min', 'להתחיל לשבת': 'Begin sitting',
+    'השאירו את המסך דולק. נעילה של הטלפון עלולה להשתיק את הפעמון.': 'Keep the screen on. Locking the phone may silence the bell.',
+    'הקלטה בקול שלכם': 'Record your voice', 'בוחרים מדיטציה וקוראים שורה אחר שורה. את השקט בין השורות האתר מוסיף לבד, לפי הזמן שהמתרגל בוחר.': 'Pick a meditation and read it line by line. The app adds the silences between lines by itself, to fit the time the listener chooses.',
+    'הקלטה שתשמרו תהיה זמינה לכל מי שנכנס לאתר.': 'A recording you save will be available to everyone who visits.', 'כרגע הקלטה נשמרת רק במכשיר הזה. שיתוף לכולם עוד לא חובר.': 'For now, recordings are saved only on this device. Sharing with everyone is not connected yet.',
+    'הדפדפן הזה לא יודע להקליט': 'This browser cannot record', 'פתחו את האתר ב־Safari או ב־Chrome עדכניים.': 'Open the site in an up-to-date Safari or Chrome.',
+    'שבו במקום שקט, קרוב למיקרופון, וקראו לאט ובנחת.': 'Sit somewhere quiet, close to the microphone, and read slowly and calmly.',
+    'להקליט': 'Record', 'הקודמת': 'Previous', 'הבאה': 'Next', 'שורה ': 'Line ', ' מתוך ': ' of ', 'להקליט מחדש': 'Record again', 'לשמירה': 'Save',
+    'השורה ארוכה מדי. הקליטו אותה שוב, בפחות מדקה וחצי.': 'This line is too long. Record it again, in under a minute and a half.',
+    'נשמעת טוב? אפשר לשמוע, להקליט מחדש או להמשיך.': 'Sounds good? You can listen, record again, or continue.', 'לעצור': 'Stop',
+    'מקליט. קראו את השורה, ואז לחצו לעצור.': 'Recording. Read the line, then tap Stop.',
+    'המיקרופון חסום לאתר הזה. באייפון: הגדרות, Safari, מיקרופון, ובחרו "שאל". או לחצו על אAא בשורת הכתובת, הגדרות האתר, מיקרופון, אפשר. (': 'The microphone is blocked for this site. On iPhone: Settings, Safari, Microphone, choose "Ask". Or tap the aA in the address bar, Website Settings, Microphone, Allow. (',
+    'לא נמצא מיקרופון במכשיר. (': 'No microphone was found on this device. (', 'ההקלטה לא התחילה. (': 'Recording did not start. (',
+    'השם שיוצג': 'Name to show', 'כתבו שם, כדי שידעו מי מקריא.': 'Enter a name, so people know who is reading.', 'כדי לשתף, סמנו את תיבת ההסכמה.': 'To share, tick the consent box.', 'שומר…': 'Saving…',
+    'השמירה לא הצליחה. בדקו את החיבור או את המקום הפנוי ונסו שוב.': 'Saving failed. Check your connection or free space and try again.', 'לשתף את ההקלטה': 'Share the recording', 'לשמור במכשיר': 'Save on this device',
+    'ההקלטה מוכנה': 'Your recording is ready', ' שורות בקולכם.': ' lines in your voice.', 'שם המקריא': 'Reader name',
+    'אני מסכים שכל מי שנכנס לאתר יוכל לשמוע את ההקלטה.': 'I agree that everyone who visits can hear this recording.', 'לצאת? ההקלטה עוד לא נשמרה.': 'Leave? The recording has not been saved.',
+    'ימי תרגול בארבעת השבועות האחרונים': 'Practice days in the last four weeks', 'יומן': 'Journal', 'כל נקודת אור היא יום שבו עצרתם.': 'Each point of light is a day you paused.',
+    'אחרי המדיטציה הראשונה תידלק כאן נקודת אור.': 'After your first meditation, a point of light will appear here.', 'ימים ברצף': 'Day streak', 'דקות בסך הכול': 'Total minutes', 'ישיבות': 'Sessions',
+    'היומן נשמר רק במכשיר הזה.': 'The journal is kept only on this device.',
+    /* audio.js */
+    'קערה טיבטית': 'Singing bowl', 'פעמון מקדש': 'Temple bell', 'פעמוני רוח': 'Wind chimes', 'מפל': 'Waterfall', "ג'ונגל": 'Jungle', 'גשם': 'Rain', 'גלים': 'Waves', 'נחל': 'Stream',
+    'רוח': 'Wind', 'מדורה': 'Campfire', 'לילה': 'Night', 'ציפורים': 'Birds', 'בורדון': 'Drone', 'שקט': 'Silence',
+    /* index.html */
+    'בית': 'Home', 'שעון': 'Timer', 'הקלטה': 'Record', 'ניווט': 'Navigation', 'מעבר בין מצב בהיר לכהה': 'Switch between light and dark',
+    'מרחב · מדיטציות מודרכות': 'Merhav · Guided meditations', 'מקום שקט להאט בו: מדיטציות מודרכות בעברית, הקלטה בקול שלכם, שעון ופעמון.': 'A quiet place to slow down: guided meditations, record your own voice, a timer and a bell.',
+    'מקום שקט להאט בו.': 'A quiet place to slow down.'
+  };
+  window.LANG = lang;
+  window.T = function (s) { return lang === 'en' && EN[s] !== undefined ? EN[s] : s; };
+  window.setLang = function (l) {
+    try { var p = JSON.parse(localStorage.getItem('kd.prefs') || '{}') || {}; p.lang = l; localStorage.setItem('kd.prefs', JSON.stringify(p)); } catch (e) {}
+    location.reload();
+  };
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+  window.applyLang = function () {
+    if (lang !== 'en') return;
+    var M = window.MEDITATIONS_EN || {};
+    (window.MEDITATIONS || []).forEach(function (m) {
+      var e = M[m.id]; if (!e) return;
+      m.name = e[0]; m.sub = e[1];
+      m.lines = m.lines.map(function (l, i) { return [e[2][i] !== undefined ? e[2][i] : l[0], l[1]]; });
+    });
+    var C = window.CATEGORIES_EN || {};
+    window.CATEGORIES = (window.CATEGORIES || []).map(function (c) { return [c[0], C[c[0]] || c[1]]; });
+  };
+})();

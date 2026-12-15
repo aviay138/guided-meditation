@@ -28,9 +28,9 @@ window.Sound = (function () {
 
   /* פעמון: חלקים לא הרמוניים, פעימה עדינה בין שני תדרים קרובים, ומכת פטיש */
   var BELLS = {
-    bowl:   { name: 'קערה טיבטית', f: 216, len: 11, p: [[1,1,9],[2.71,.55,6],[5.04,.28,3.6],[7.9,.12,2],[11.2,.05,1.1]], beat: .9 },
-    temple: { name: 'פעמון מקדש',  f: 164, len: 12, p: [[.5,.5,10],[1,1,8],[1.19,.45,6],[1.5,.3,5],[2,.5,4],[2.66,.22,2.6],[3.0,.18,2]], beat: .6 },
-    chime:  { name: 'פעמוני רוח',  f: 587, len: 6,  p: [[1,1,4],[2.76,.35,1.8],[5.4,.12,.8]], beat: 1.6 }
+    bowl:   { name: T('קערה טיבטית'), f: 216, len: 11, p: [[1,1,9],[2.71,.55,6],[5.04,.28,3.6],[7.9,.12,2],[11.2,.05,1.1]], beat: .9 },
+    temple: { name: T('פעמון מקדש'),  f: 164, len: 12, p: [[.5,.5,10],[1,1,8],[1.19,.45,6],[1.5,.3,5],[2,.5,4],[2.66,.22,2.6],[3.0,.18,2]], beat: .6 },
+    chime:  { name: T('פעמוני רוח'),  f: 587, len: 6,  p: [[1,1,4],[2.76,.35,1.8],[5.4,.12,.8]], beat: 1.6 }
   };
   function strikeBuffer(kind, mult) {
     var key = kind + mult + ctx.sampleRate;
@@ -74,8 +74,8 @@ window.Sound = (function () {
 
   /* צלילי רקע: אפשר לערבב כמה יחד. הקלטות אמיתיות (מפל, ג'ונגל) וצלילים שנוצרים בדפדפן */
   var AMBIENTS = {
-    waterfall: 'מפל', jungle: "ג'ונגל", rain: 'גשם', waves: 'גלים', stream: 'נחל',
-    wind: 'רוח', fire: 'מדורה', night: 'לילה', birds: 'ציפורים', drone: 'בורדון'
+    waterfall: T('מפל'), jungle: T("ג'ונגל"), rain: T('גשם'), waves: T('גלים'), stream: T('נחל'),
+    wind: T('רוח'), fire: T('מדורה'), night: T('לילה'), birds: T('ציפורים'), drone: T('בורדון')
   };
   var FILES = { waterfall: 'sounds/waterfall.mp3', jungle: 'sounds/jungle.mp3' }, decoded = {};
   function loadFile(type) {
