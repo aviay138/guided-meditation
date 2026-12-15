@@ -112,11 +112,35 @@
     } });
     return b;
   }
+  /* ---------- צורות: חלון קשת ונוף חתוך מנייר ---------- */
+  var GLYPH = {
+    calm: 'M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5Z',
+    heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z',
+    focus: 'M3 9c3-3 5 3 9 0s6-3 9 0M3 15c3-3 5 3 9 0s6-3 9 0',
+    body: 'M2.5 19 9 7l4.2 7.4 2.3-3.6L21.5 19Z',
+    inner: 'M6 20V11a6 6 0 0 1 12 0v9Z',
+    jewish: 'M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 2.5 2 2.5C11 9 11 6 12 3Z'
+  };
+  function tile(m, big) {
+    var d = GLYPH[m.cat] || GLYPH.calm, line = m.cat === 'focus';
+    return h('span', { class: 'tile' + (big ? ' big' : ''), 'aria-hidden': 'true',
+      html: '<svg viewBox="0 0 24 24"><path d="' + d + '"' + (line ? ' fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"' : ' fill="currentColor"') + '/></svg>' });
+  }
+  var archN = 0;
+  function arch(extra) {
+    var id = 'ar' + (++archN);
+    return '<svg class="arch ' + (extra || '') + '" viewBox="0 0 100 130" aria-hidden="true"><defs><clipPath id="' + id + '"><path d="M6 128V50a44 44 0 0 1 88 0v78Z"/></clipPath></defs>' +
+      '<g clip-path="url(#' + id + ')"><rect class="a-sky" width="100" height="130"/><circle class="a-sun" cx="50" cy="70" r="17"/>' +
+      '<path class="a-h1" d="M0 96c14-14 24-20 38-10 10 7 18 4 28-6 12-12 24-8 34 4V130H0Z"/>' +
+      '<path class="a-h2" d="M0 108c16-8 28-8 42 0s30 8 58-4V130H0Z"/>' +
+      '<g class="a-sea"><path d="M0 112c10-5 15 5 25 0s15-5 25 0 15 5 25 0 15-5 25 0V170H0Z"/><path class="a-w" d="M12 122h18M44 128h26M70 120h16"/></g></g>' +
+      '<path class="a-edge" d="M6 128V50a44 44 0 0 1 88 0v78"/><path class="done" pathLength="100" d="M6 128V50a44 44 0 0 1 88 0v78"/></svg>';
+  }
   function row(m, onClick, after) {
     return h('li', { class: 'item' }, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
       h('span', { class: 'row-min' }, h('b', {}, String(m.min)), h('i', {}, 'דק׳')),
       h('span', { class: 'row-text' }, h('strong', {}, m.name), h('small', {}, m.sub)),
-      h('span', { class: 'moon', 'aria-hidden': 'true' })), favButton(m, 'fav', after));
+      tile(m)), favButton(m, 'fav', after));
   }
 
   function home() {
@@ -134,9 +158,8 @@
     }
     view.append(
       h('header', { class: 'hero' },
-        h('p', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true', html: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10.5" pathLength="100" stroke-dasharray="84 16" transform="rotate(-62 14 14)"/><circle class="dot" cx="21.6" cy="6.6" r="1.7"/></svg>' }), 'מרחב'),
-        h('button', { type: 'button', class: 'orb', hue: suggested.hue, 'aria-label': 'להתחיל: ' + suggested.name, onclick: function () { detail(suggested); } },
-          h('span', { class: 'orb-core' })),
+        h('p', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true', html: '<svg viewBox="0 0 28 28"><path d="M6 25V13a8 8 0 0 1 16 0v12M3 25h22"/></svg>' }), 'מרחב'),
+        h('button', { type: 'button', class: 'scape', 'aria-label': 'להתחיל: ' + suggested.name, onclick: function () { detail(suggested); }, html: arch('hero') }),
         h('h1', {}, g[0]),
         h('p', {}, 'מתאים לעכשיו: ', h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
       chips([window.CATEGORIES[0], ['fav', 'מועדפים']].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, 'סינון'),
@@ -195,7 +218,7 @@
     openLayer('sheet', m.hue, [
       closeButton(), favButton(m, 'close fav-top'),
       h('div', { class: 'sheet-body' },
-        h('span', { class: 'moon big', 'aria-hidden': 'true' }),
+        tile(m, true),
         h('h2', {}, m.name), h('p', { class: 'sub' }, m.sub),
         h('h3', {}, 'כמה זמן'),
         chips(durations.map(function (d) { return [d, d + ' דק׳']; }), minutes, function (v) { minutes = v; }, 'משך'),
@@ -243,10 +266,12 @@
     var time = h('div', { class: 'time', role: 'timer', dir: 'ltr' }, clock(total));
     var phase = h('div', { class: 'phase' });
     var line = h('p', { class: 'line', 'aria-live': 'polite' }, m ? '' : 'יושבים בשקט. הפעמון יקרא לכם.');
-    var halo = h('div', { class: 'halo' }, h('span', { class: 'orb-core' }));
-    if (m && m.scene === 'candle') halo = h('div', { class: 'halo plain' }, candle());
-    var R = 47, C = 2 * Math.PI * R;
-    var ring = h('div', { class: 'ring', html: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><circle class="done" cx="50" cy="50" r="47" transform="rotate(-90 50 50)" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg>' });
+    var halo = h('div', { class: 'halo tide' });
+    var isCandle = m && m.scene === 'candle';
+    if (isCandle) halo = h('div', { class: 'halo plain' }, candle());
+    var C = 100;
+    var ring = h('div', { class: 'ring', html: arch(isCandle ? 'night' : '') });
+    ring.querySelector('.done').setAttribute('stroke-dasharray', '100'); ring.querySelector('.done').setAttribute('stroke-dashoffset', '100');
     ring.append(halo);
     var toggle = h('button', { type: 'button', class: 'primary', onclick: function () {
       if (ctx.state === 'running') ctx.suspend().then(sync); else ctx.resume().then(sync);
@@ -278,7 +303,7 @@
       var label = b < breath[0] ? 'שאיפה' : b < breath[0] + breath[1] ? 'עצירה' : 'נשיפה';
       if (phase.textContent !== label) phase.textContent = label;
       var scale = b < breath[0] ? b / breath[0] : b < breath[0] + breath[1] ? 1 : 1 - (b - breath[0] - breath[1]) / breath[2];
-      halo.style.setProperty('--breath', (.5 - Math.cos(Math.PI * scale) / 2).toFixed(3));
+      ring.style.setProperty('--breath', (.5 - Math.cos(Math.PI * scale) / 2).toFixed(3));
       var i = -1; p.cues.forEach(function (c, k) { if (el >= c.at) i = k; });
       if (i !== shown && i >= 0) {
         shown = i; line.classList.remove('in'); void line.offsetWidth; line.textContent = p.cues[i].text; line.classList.add('in');
