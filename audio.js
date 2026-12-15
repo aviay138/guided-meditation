@@ -53,11 +53,11 @@ window.Sound = (function () {
     }
     return (cache[key] = buf);
   }
-  function play(buffer, at, gain, wet) {
+  function play(buffer, at, gain, wet, off, dur) {
     var s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = buffer; g.gain.value = gain;
     s.connect(g); g.connect(master); if (wet) g.connect(verb);
-    s.start(at); return s;
+    if (off !== undefined) s.start(at, off, dur); else s.start(at); return s;
   }
   /* kind: סוג הפעמון. mode: start | interval | end */
   function bell(kind, at, mode) {

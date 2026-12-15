@@ -120,13 +120,51 @@
   function gKey() { try { return localStorage.getItem('kd.gkey') || ''; } catch (e) { return ''; } }
   /* ---------- קול מובנה: הקראה שהופקה מראש בקול עצבי, בלי מפתח ובלי הגדרות ---------- */
   var BUILT = { id: '__b', built: true, reader: T('קול מובנה') };
-  function bLoad(m, ctx, onStep) {
+  var BUILT_F = { id: '__bf', built: true, reader: T('קול נשי') };
+  var BUILT_M = { id: '__bm', built: true, reader: T('קול גברי') };
+  function builtDir(v) {
+    if (v === BUILT) return 'voice/he';
+    return 'voice/v2/' + (window.LANG === 'en' ? 'en' : 'he') + (v === BUILT_M ? '-m' : '-f');
+  }
+  /* קולות v2: קובץ שמע אחד למדיטציה + קובץ זמנים אחד לכל קול; מוצגים רק למדיטציות שיש להן קובץ */
+  var v2off = {}, v2man = null, v2manP = null;
+  function v2loadOffsets(dir) {
+    return v2off[dir] || (v2off[dir] = fetch(dir + '/offsets.json').then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .catch(function (e) { delete v2off[dir]; throw e; }));
+  }
+  function v2manifest() {
+    if (!v2manP) v2manP = fetch('voice/v2/manifest.json').then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; })
+      .then(function (j) { v2man = j || {}; return v2man; });
+    return v2manP;
+  }
+  function v2has(man, m) {
+    var f = builtDir(BUILT_F).split('/').pop(), d = builtDir(BUILT_M).split('/').pop();
+    return man && man[f] && man[f][m.id] && man[d] && man[d][m.id];
+  }
+  function v2file(man, dir, m) {
+    var c = dir.split('/').pop();
+    return man && man[c] && man[c][m.id];
+  }
+  function bLoad(m, ctx, onStep, v) {
+    var dir = builtDir(v || BUILT);
+    if (v && v !== BUILT) {
+      return Promise.all([v2loadOffsets(dir), v2manifest()]).then(function (xx) {
+        var offs = xx[0][m.id], name = v2file(xx[1], dir, m);
+        if (!offs || offs.length !== m.lines.length || !name) throw new Error('bad offsets');
+        return fetch(dir + '/' + name).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+          .then(function (a) { return new Promise(function (y, n) { ctx.decodeAudioData(a, y, n); }); })
+          .then(function (buf) {
+            onStep(m.lines.length);
+            return offs.map(function (se) { return { buf: buf, off: se[0], dur: se[1] - se[0], duration: se[1] - se[0] }; });
+          });
+      });
+    }
     var done = 0, out = [], idx = 0;
     return new Promise(function (ok, no) {
       function next() {
         if (idx >= m.lines.length) { if (done === m.lines.length) ok(out); return; }
         var i = idx++;
-        fetch('voice/he/' + m.id + '/' + i + '.mp3').then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+        fetch(dir + '/' + m.id + '/' + i + '.mp3').then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
           .then(function (a) { return new Promise(function (y, n) { ctx.decodeAudioData(a, y, n); }); })
           .then(function (b) { out[i] = b; done++; onStep(done); next(); }, no);
       }
@@ -261,6 +299,11 @@
         option(r, T('בקולו של ') + r.reader, (r.where === 'cloud' ? T('משותף לכולם') : T('שמור במכשיר הזה')) + ' · ' + new Date(r.created).toLocaleDateString(LOC));
       });
       if (window.LANG !== 'en' && !m.novoice) option(BUILT, T('קול מובנה'), T('קול עצבי שנשמע אנושי, בלי הגדרות'));
+      if (v2man === null) v2manifest().then(function () { if (!closed) renderVoices(lastList); });
+      if (v2has(v2man, m)) {
+        option(BUILT_F, T('קול נשי'), T('מדריך מוקלט מראש, קול עצבי רגוע'));
+        option(BUILT_M, T('קול גברי'), T('מדריך מוקלט מראש, קול עצבי רגוע'));
+      }
       if (canSpeak) {
         option(AUTO, T('קריינות אוטומטית'), T('הקול הכי טבעי שיש במכשיר הזה'));
         if (voice === AUTO) {
@@ -284,7 +327,7 @@
       if (voice && voice.auto && canSpeak) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
       startBtn.disabled = true; status.textContent = voice && (voice.google || voice.built) ? T('מכין את הקול…') : voice && !voice.auto ? T('מביא את ההקלטה…') : '';
       var load = voice && voice.built
-        ? bLoad(m, ctx, function (n) { status.textContent = T('מכין את הקול…') + ' ' + n + '/' + m.lines.length; })
+        ? bLoad(m, ctx, function (n) { status.textContent = T('מכין את הקול…') + ' ' + n + '/' + m.lines.length; }, voice)
         : voice && voice.google
         ? gVoices().then(function (vs) {
             var want = prefs['gVoice' + window.LANG], vn = (vs.filter(function (v) { return v.name === want; })[0] || vs[0] || {}).name, done = 0, out = [], idx = 0;
@@ -330,13 +373,14 @@
     cleanup = function () { closed = true; };
     refresh();
     if (window.LANG !== 'en' && !m.novoice) m.lines.forEach(function (l, i) { fetch('voice/he/' + m.id + '/' + i + '.mp3').catch(function () {}); });
+    else if (v2has(v2man, m)) { v2loadOffsets(builtDir(BUILT_F)).catch(function () {}); fetch(builtDir(BUILT_F) + '/' + v2file(v2man, builtDir(BUILT_F), m)).catch(function () {}); }
   }
 
   /* ---------- נגן ---------- */
   /* פורסים את השורות על פני הזמן שנבחר: זמן הדיבור קבוע, והשקט מתחלק לפי המשקלים */
   function plan(m, total, buffers, tts) {
     var lead = 5;
-    var speak = m.lines.map(function (l, i) { return buffers ? buffers[i].duration : Math.max(4, l[0].length / ((window.LANG === 'en' ? 14 : 11) * (tts ? .8 : 1))); });
+    var speak = m.lines.map(function (l, i) { return buffers ? (buffers[i].buf ? buffers[i].dur : buffers[i].duration) : Math.max(4, l[0].length / ((window.LANG === 'en' ? 14 : 11) * (tts ? .8 : 1))); });
     var weight = m.lines.reduce(function (s, l, i) { return s + (i < m.lines.length - 1 ? l[1] : 0); }, 0);
     var free = total - lead - speak.reduce(function (a, b) { return a + b; }, 0) - 3;
     var at = lead, cues = m.lines.map(function (l, i) {
@@ -359,7 +403,7 @@
     var t0 = ctx.currentTime + .15, total = p.total;
     var amb = Sound.ambient(prefs.ambient, prefs.volume);
     Sound.bell(prefs.bell, t0, 'start');
-    if (buffers) p.cues.forEach(function (c, i) { Sound.play(buffers[i], t0 + c.at, 1, false); });
+    if (buffers) p.cues.forEach(function (c, i) { var b = buffers[i]; if (b.buf) Sound.play(b.buf, t0 + c.at, 1, false, b.off, b.dur); else Sound.play(b, t0 + c.at, 1, false); });
     if (!m && prefs.interval) for (var t = prefs.interval * 60; t < total - 20; t += prefs.interval * 60) Sound.bell(prefs.bell, t0 + t, 'interval');
     Sound.bell(prefs.bell, t0 + total, 'end');
 
