@@ -261,38 +261,6 @@
         option(r, T('בקולו של ') + r.reader, (r.where === 'cloud' ? T('משותף לכולם') : T('שמור במכשיר הזה')) + ' · ' + new Date(r.created).toLocaleDateString(LOC));
       });
       if (window.LANG !== 'en') option(BUILT, T('קול מובנה'), T('קול עצבי שנשמע אנושי, בלי הגדרות'));
-      option(GOOGLE, T('קול של גוגל (איכות גבוהה)'), gKey() ? T('קול עצבי שנשמע אנושי') : T('דורש מפתח חינמי, פעם אחת'));
-      if (voice === GOOGLE) {
-        if (!gKey()) {
-          var keyIn = h('input', { type: 'text', class: 'tts-select', placeholder: 'AIza…', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', 'aria-label': T('מפתח API של גוגל') });
-          voices.append(h('div', { class: 'tts-box' },
-            h('p', { class: 'muted' }, T('כדי לשמוע קול עצבי של גוגל צריך מפתח API של Google Cloud עם Text-to-Speech. המפתח נשמר רק במכשיר הזה, ולא נשלח לשום מקום חוץ מגוגל.')),
-            h('a', { class: 'link', href: 'https://console.cloud.google.com/apis/library/texttospeech.googleapis.com', target: '_blank', rel: 'noopener' }, T('לפתוח את Google Cloud')),
-            keyIn,
-            h('button', { type: 'button', class: 'ghost', onclick: function () {
-              var k = keyIn.value.trim(); if (!k) return;
-              try { localStorage.setItem('kd.gkey', k); } catch (e) {}
-              gVoiceCache = {}; renderVoices(lastList);
-            } }, T('לשמור מפתח'))));
-        } else {
-          var gsel = h('select', { class: 'tts-select', 'aria-label': T('בחירת קול') }, h('option', {}, T('טוען קולות…')));
-          var gbox = h('div', { class: 'tts-box' }, gsel);
-          voices.append(gbox);
-          gVoices().then(function (vs) {
-            if (closed) return;
-            gsel.innerHTML = '';
-            vs.forEach(function (v) { gsel.append(h('option', { value: v.name }, v.name.replace(/^[a-z]{2}-[A-Z]{2}-/, '') + ' · ' + (v.ssmlGender === 'FEMALE' ? T('אישה') : T('גבר')))); });
-            gsel.value = prefs['gVoice' + window.LANG] && vs.some(function (v) { return v.name === prefs['gVoice' + window.LANG]; }) ? prefs['gVoice' + window.LANG] : (vs[0] || {}).name;
-            gsel.addEventListener('change', function () { setPref('gVoice' + window.LANG, gsel.value); });
-            gbox.append(h('button', { type: 'button', class: 'link', onclick: function () {
-              var c = Sound.get(); gstat.textContent = T('מכין דוגמה…');
-              gSynth(m.lines[0][0], gsel.value, c).then(function (b) { gstat.textContent = ''; Sound.play(b, c.currentTime + .05, 1, false); }, function (e) { gstat.textContent = gErr(e); });
-            } }, T('לשמוע דוגמה')));
-          }, function (e) { gsel.innerHTML = ''; gstat.textContent = gErr(e); });
-          var gstat = h('p', { class: 'muted', role: 'status' }); gbox.append(gstat);
-          gbox.append(h('button', { type: 'button', class: 'link', onclick: function () { try { localStorage.removeItem('kd.gkey'); } catch (e) {} gVoiceCache = {}; renderVoices(lastList); } }, T('להסיר את המפתח')));
-        }
-      }
       if (canSpeak) {
         option(AUTO, T('קריינות אוטומטית'), T('הקול הכי טבעי שיש במכשיר הזה'));
         if (voice === AUTO) {
