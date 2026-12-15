@@ -119,7 +119,7 @@
     focus: 'M3 9c3-3 5 3 9 0s6-3 9 0M3 15c3-3 5 3 9 0s6-3 9 0',
     body: 'M2.5 19 9 7l4.2 7.4 2.3-3.6L21.5 19Z',
     inner: 'M6 20V11a6 6 0 0 1 12 0v9Z',
-    jewish: 'M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 2.5 2 2.5C11 9 11 6 12 3Z'
+    jewish: 'M3 6c3-1.5 6-1.5 9 1 3-2.5 6-2.5 9-1v13c-3-1.5-6-1.5-9 1-3-2.5-6-2.5-9-1Z'
   };
   function tile(m, big) {
     var d = GLYPH[m.cat] || GLYPH.calm, line = m.cat === 'focus';
