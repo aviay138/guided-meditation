@@ -244,3 +244,27 @@ body.locked .theme{display:none}
 .voice{border-radius:18px 18px 18px 6px}
 .rec{border-radius:38px 38px 38px 10px}
 button.link{border-radius:6px}
+
+/* ===== עיצוב חד: פינות ישרות בכל הכפתורים והכרטיסים ===== */
+button:not(.orb),input,textarea,select,.voice,.tabs,.moon,.month i,.ring .done,details,summary,.chips button,.primary,.ghost,.theme,.close,.fav,.rec,.item,.row,.sheet-body *:not(.orb-core):not(.moon){border-radius:0!important}
+.moon{clip-path:none}
+.chips button{background:transparent;border:1.5px solid rgba(15,37,87,.35);box-shadow:none;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.primary{background:var(--accent)!important;box-shadow:6px 6px 0 rgba(15,37,87,.25)!important;font-weight:600;letter-spacing:.02em}
+.primary:active{transform:translate(3px,3px);box-shadow:3px 3px 0 rgba(15,37,87,.25)!important}
+.tabs{left:0;right:0;transform:none;width:100%;max-width:none;bottom:0;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:0;border-top:1.5px solid var(--ink);box-shadow:none}
+.tabs button{border:0;font-weight:600}
+.tabs button[aria-current]{background:var(--ink);color:#fff}
+.theme,.close,.fav{border:1.5px solid rgba(15,37,87,.35);background:transparent;box-shadow:none}
+.voice{border:1.5px solid rgba(15,37,87,.3);background:transparent}
+.voice[aria-pressed=true]{border-color:var(--ink);box-shadow:5px 5px 0 rgba(15,37,87,.25)}
+.rec{box-shadow:6px 6px 0 rgba(15,37,87,.3)}
+.row{border-radius:0}
+.item{border-bottom:1.5px solid rgba(15,37,87,.18)}
+.row-min b{font-weight:600}
+[data-theme=dark] .tabs{background:rgba(13,26,63,.9);border-top-color:#9db6f5}
+[data-theme=dark] .chips button,[data-theme=dark] .theme,[data-theme=dark] .close,[data-theme=dark] .fav,[data-theme=dark] .voice{border-color:rgba(255,255,255,.35);color:#eef2fb}
+[data-theme=dark] .chips button[aria-pressed=true],[data-theme=dark] .tabs button[aria-current]{background:#eef2fb;color:#0d1a3f}
+[data-theme=dark] .primary{background:#9db6f5!important;color:#0d1a3f;box-shadow:6px 6px 0 rgba(255,255,255,.18)!important}
+.view{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.item .fav{border-color:transparent}
