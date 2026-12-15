@@ -1,69 +1,5 @@
 /* English text for every meditation. Same ids and the same number of lines as the Hebrew originals. */
 window.MEDITATIONS_EN = {
-ribono: ['One Word', 'Whisper one simple phrase until the mind settles', [
-'Sit comfortably, back upright and soft. Gently close your eyes.',
-'Take a deep breath, and let the day move a little further away.',
-'Now whisper, very slowly: Master of the Universe.',
-'There is no need to think about the words. Just say them, and hear them.',
-'Master of the Universe. At your own pace. Between each one, a small silence.',
-'If a thought carries you off, that is fine. Come back to the words, without scolding yourself.',
-'Let the words grow softer, until they are almost only a movement of the lips.',
-'Now stop saying them, and listen to the echo that stays inside.',
-'Breathe deeply. When you are ready, open your eyes.']],
-candle: ['The Flame', 'A soft gaze at the fire of a candle', [
-'Light a candle and place it in front of you, or look at the flame on the screen.',
-'Sit at ease. Let your eyes rest on the flame, without effort.',
-'Notice the colors: the blue at the base, and the golden light above it.',
-'Watch how the flame moves, stretches upward and returns.',
-'When a thought rises, bring your gaze back to the flame.',
-'"The soul of a person is the lamp of God." There is a light in you too, rising upward.',
-'Close your eyes. See the flame continue to shine within.',
-'When the image fades, stay a moment longer in the quiet, then open your eyes.']],
-shema: ['Listening', 'Word by word, breath by breath', [
-'Sit comfortably and close your eyes. Take three quiet breaths.',
-'On the next exhale say: Shema. Draw out the "sh", and then the "m".',
-'The "sh" is noisy like your thoughts. The "m" is quiet and full. Let the noise turn into a hum.',
-'On the next exhale: Yisrael. Listen, these words are spoken to you.',
-'Adonai. The One who was, is, and will be.',
-'Eloheinu. Near, ours, with us here.',
-'Adonai Echad. Stretch the word, and feel how everything comes together.',
-'In a whisper: Blessed be the name of His glorious kingdom forever and ever.',
-'Sit a little longer in this oneness, without words.',
-'Breathe deeply, and open your eyes.']],
-leaf: ['First Look', 'A leaf, a flower or a stone, as if for the first time', [
-'Take something small from nature in your hand: a leaf, a flower or a stone.',
-'Look at it as if you had never seen anything like it.',
-'Follow its lines, its colors, the places where it is not perfect.',
-'Do not call it by a name. Just see it.',
-'"How many are Your works, O God." So much wisdom folded into one small thing.',
-'The same hand that drew it also drew you.',
-'Set it down gently, and say thank you in your heart.']],
-ayin: ['Empty Space', 'Let every image and word go, and rest in silence', [
-'Sit without moving. Close your eyes.',
-'Notice what you see with your eyes closed: patches, light, color.',
-'Do not try to drive them away. Let them fade by themselves.',
-'Think of what has no form and no color. Not darkness, and not light.',
-'Every thought that comes, let it sink into the nothingness.',
-'Even the thought "I am sitting here" can soften.',
-'Slowly return: feel the breath, the weight of the body, the room.',
-'Open your eyes, and take something of this space with you.']],
-hitbodedut: ['Open Conversation', 'Speak aloud or in your heart, with no order and no editing', [
-'Find a place where you can be alone. Sit, or walk slowly.',
-'You are about to speak with the One who knows you. No fine words are needed.',
-'Begin with a single address: Master of the Universe.',
-'Tell what is going on for you today, the way you would tell a close friend.',
-'If there are no words, say that too. Or simply be silent together.',
-'What do you want to give thanks for?',
-'What do you want to ask for, for yourself and for others?',
-'To close, say thank you for being able to speak, and breathe deeply.']],
-modeh: ['A Morning of Thanks', 'Before the day begins', [
-'Good morning. Before you begin, pause.',
-'Say slowly: I give thanks before You, living and eternal King.',
-'You have returned my soul to me with compassion. Great is Your faithfulness.',
-'Feel your breath. It has been given to you once more.',
-'Bring to mind three good things waiting for you, even small ones.',
-'Choose one person whose day you would like to brighten.',
-'Rise into the day gently.']],
 breathing: ['Breathing', 'In for four, out for six', [
 'Sit comfortably, back upright and shoulders loose. Close your eyes or lower your gaze.',
 'Breathe in through the nose, and feel the belly expand.',
@@ -421,4 +357,4 @@ countdown: ['Countdown', 'From ten to zero, into sleep', [
 'Two. Almost there.',
 'One. Zero. Sleep well.']]
 };
-window.CATEGORIES_EN = { all: 'All', fav: 'Favorites', calm: 'Relax and sleep', heart: 'Heart and feeling', focus: 'Focus and breath', body: 'Body and movement', inner: 'Depth', jewish: 'From the tradition' };
+window.CATEGORIES_EN = { all: 'All', fav: 'Favorites', calm: 'Relax and sleep', heart: 'Heart and feeling', focus: 'Focus and breath', body: 'Body and movement', inner: 'Depth' };

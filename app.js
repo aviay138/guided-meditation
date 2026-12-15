@@ -97,9 +97,9 @@
 
   function greeting() {
     var hr = new Date().getHours();
-    if (hr >= 5 && hr < 12) return [T('בוקר טוב'), 'modeh'];
+    if (hr >= 5 && hr < 12) return [T('בוקר טוב'), 'thanks'];
     if (hr >= 12 && hr < 17) return [T('צהריים שקטים'), 'breathing'];
-    if (hr >= 17 && hr < 21) return [T('ערב טוב'), 'candle'];
+    if (hr >= 17 && hr < 21) return [T('ערב טוב'), 'relax'];
     return [T('לילה טוב'), 'sleep'];
   }
 
@@ -215,8 +215,7 @@
       shown.forEach(function (m) {
         list.append(row(m, function () { detail(m); }, cat === 'fav' ? function () { fill('fav'); } : null));
       });
-      note.textContent = cat === 'fav' && !shown.length ? T('עוד אין מועדפים. לחצו על הלב ליד מדיטציה כדי לשמור אותה כאן.') : cat === 'jewish'
-        ? T('תרגולים מהמסורת היהודית, בניסוח חדש. רובם בהשראת השיטות שתיאר אריה קפלן בספרו Jewish Meditation, ואינם ציטוט ממנו.')
+      note.textContent = cat === 'fav' && !shown.length ? T('עוד אין מועדפים. לחצו על הלב ליד מדיטציה כדי לשמור אותה כאן.')
         : '';
     }
     view.append(
