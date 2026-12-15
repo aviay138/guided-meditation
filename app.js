@@ -320,7 +320,7 @@
         h('h3', {}, T('כמה זמן')),
         chips(durations.map(function (d) { return [d, d + T(' דק׳')]; }), minutes, function (v) { minutes = v; }, T('משך')),
         h('h3', {}, T('מי מקריא')),
-        h('button', { type: 'button', class: 'link', onclick: function () { recorder(m); } }, T('להקליט את המדיטציה בקולי')),
+        h('div', { class: 'voice-line rec-line' }, h('button', { type: 'button', class: 'voice', onclick: function () { recorder(m); } }, h('strong', {}, T('להקליט את המדיטציה בקולי')), h('small', {}, T('הקול שלכם, נשמר במכשיר הזה')))),
         voices,
         soundControls(),
         h('details', {}, h('summary', {}, T('לקרוא את כל ההדרכה')), m.lines.map(function (l) { return h('p', { class: 'script' }, l[0]); })),
