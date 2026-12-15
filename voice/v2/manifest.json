@@ -1,0 +1,26 @@
+{
+ "he-f": {
+  "breathing": "breathing.mp3",
+  "body-scan": "11-body-scan.mp3",
+  "pause3": "14-pause3.mp3",
+  "long-sleep": "13-long-sleep.mp3"
+ },
+ "he-m": {
+  "breathing": "15-breathing.mp3",
+  "body-scan": "16-body-scan.mp3",
+  "pause3": "17-pause3.mp3",
+  "long-sleep": "19-long-sleep.mp3"
+ },
+ "en-f": {
+  "breathing": "20-breathing.mp3",
+  "body-scan": "22-body-scan.mp3",
+  "pause3": "31-pause3.mp3",
+  "long-sleep": "26-long-sleep.mp3"
+ },
+ "en-m": {
+  "breathing": "32-breathing.mp3",
+  "body-scan": "35-body-scan.mp3",
+  "pause3": "36-pause3.mp3",
+  "long-sleep": "37-long-sleep.mp3"
+ }
+}
