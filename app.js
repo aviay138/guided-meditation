@@ -348,12 +348,13 @@
       recBtn.disabled = true; audio.pause();
       var ready = stream ? Promise.resolve() : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
         if (!alive) { s.getTracks().forEach(function (t) { t.stop(); }); throw new Error('closed'); }
-        stream = s; meterCtx = new (window.AudioContext || window.webkitAudioContext)(); level();
+        stream = s;
+        try { meterCtx = new (window.AudioContext || window.webkitAudioContext)(); meterCtx.resume(); level(); } catch (e) { meterCtx = null; }
       });
       ready.then(function () {
         var type = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
         var chunks = [], index = i;
-        rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 48000 }, type ? { mimeType: type } : {}));
+        try { rec = new MediaRecorder(stream, type ? { mimeType: type } : {}); } catch (e) { rec = new MediaRecorder(stream); }
         rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
         rec.onstop = function () {
           clearTimeout(limit);
@@ -367,9 +368,14 @@
         rec.start(); since = Date.now(); limit = setTimeout(function () { if (rec.state === 'recording') rec.stop(); }, 90000);
         recBtn.disabled = false; recBtn.classList.add('on'); recBtn.textContent = 'לעצור'; prev.disabled = next.disabled = true; audio.hidden = true;
         msg.textContent = 'מקליט. קראו את השורה, ואז לחצו לעצור.';
-      }).catch(function () {
+      }).catch(function (err) {
         if (!alive) return;
-        recBtn.disabled = false; msg.textContent = 'אין גישה למיקרופון. אשרו אותו בהגדרות הדפדפן ונסו שוב.';
+        var n = err && err.name || 'Error';
+        recBtn.disabled = false; stream = null;
+        msg.textContent = (n === 'NotAllowedError' || n === 'SecurityError')
+          ? 'המיקרופון חסום לאתר הזה. באייפון: הגדרות, Safari, מיקרופון, ובחרו "שאל". או לחצו על אAא בשורת הכתובת, הגדרות האתר, מיקרופון, אפשר. (' + n + ')'
+          : n === 'NotFoundError' ? 'לא נמצא מיקרופון במכשיר. (' + n + ')'
+          : 'ההקלטה לא התחילה. (' + n + (err && err.message ? ': ' + err.message : '') + ')';
       });
     }
     function finishScreen() {
