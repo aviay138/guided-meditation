@@ -285,3 +285,24 @@ html[dir=ltr] .hero h1{font-size:4.4rem;max-width:7ch;line-height:.95}
 .hero h1{margin-top:236px}
 html[dir=ltr] .hero h1{margin-top:236px}
 .rec-line{margin-bottom:10px}
+
+/* ===== תיקוני QA ===== */
+html,body{overflow-x:clip}
+.hero .orb,html[dir=ltr] .hero .orb{inset-inline-start:0;inset-inline-end:0;left:0;right:0;margin-inline:auto;top:46px}
+html[dir=rtl] .view>.chips{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34px,#000 100%);mask-image:linear-gradient(to right,transparent 0,#000 34px,#000 100%)}
+html[dir=ltr] .view>.chips{-webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 34px),transparent)}
+.link{position:relative}
+.link::after{content:'';position:absolute;inset:-9px -6px}
+input[type=range]{min-height:44px}
+.tabs button{font-size:.86rem}
+.primary{background:var(--ink)!important;color:#fff}
+.player .primary{background:var(--accent)!important;color:#0f2557}
+[data-theme=dark] .primary{background:#9db6f5!important;color:#0d1a3f}
+[data-theme=dark] .player .primary{background:#f4d9ae!important;color:#0f2557}
+.adjust{margin-top:22px;border-top:1.5px solid rgba(15,37,87,.18);padding-top:4px}
+.adjust summary{font-weight:500}
+.adjust[open]>summary{margin-bottom:8px}
+.mine h3,.all-head{margin-top:20px}
+.badge{font-style:normal;font-size:.72rem;font-weight:600;margin-inline-start:8px;padding:2px 8px;border:1.5px solid var(--accent);color:var(--accent);vertical-align:middle}
+.month{margin-top:12px}
+.theme{position:absolute!important}

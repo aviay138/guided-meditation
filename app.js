@@ -62,7 +62,7 @@
       chips(bells, prefs.bell, function (v) { setPref('bell', v); Sound.bell(v, 0, 'start'); }, T('סוג הפעמון')),
       h('button', { type: 'button', class: 'link', onclick: function () { Sound.bell(prefs.bell, 0, 'end'); } }, T('לשמוע את פעמון הסיום')),
       h('h3', {}, T('צלילי רקע (אפשר לערבב)')), row,
-      h('label', { class: 'range' }, T('עוצמת הרקע'), h('input', { type: 'range', min: '0', max: '1', step: '.05', value: prefs.volume, oninput: function (e) {
+      h('label', { class: 'range' }, T('עוצמת הרקע'), h('input', { type: 'range', min: '0', max: '1', step: '.05', value: prefs.volume, 'aria-label': T('עוצמת הרקע'), oninput: function (e) {
         setPref('volume', +e.target.value); if (preview) preview.volume(prefs.volume);
       } }))
     ];
@@ -322,12 +322,13 @@
         h('h3', {}, T('מי מקריא')),
         h('div', { class: 'voice-line rec-line' }, h('button', { type: 'button', class: 'voice', onclick: function () { recorder(m); } }, h('strong', {}, T('להקליט את המדיטציה בקולי')), h('small', {}, T('הקול שלכם, נשמר במכשיר הזה')))),
         voices,
-        soundControls(),
+        h('details', { class: 'adjust' }, h('summary', {}, T('פעמון וצלילי רקע')), soundControls()),
         h('details', {}, h('summary', {}, T('לקרוא את כל ההדרכה')), m.lines.map(function (l) { return h('p', { class: 'script' }, l[0]); })),
         h('div', { class: 'dock' }, status, startBtn))
     ]);
     cleanup = function () { closed = true; };
     refresh();
+    if (window.LANG !== 'en') m.lines.forEach(function (l, i) { fetch('voice/he/' + m.id + '/' + i + '.mp3').catch(function () {}); });
   }
 
   /* ---------- נגן ---------- */
@@ -376,12 +377,19 @@
     ctx.onstatechange = sync;
 
     openLayer('player', m ? m.hue : 262, [
-      closeButton(function () { closeLayer(); }),
+      closeButton(function () { if (finished || ctx.currentTime - t0 < 20 || confirm(T('לסיים את המדיטציה עכשיו?'))) closeLayer(); }),
       h('header', {}, h('h2', {}, m ? m.name : T('שעון מדיטציה')), h('small', {}, reader ? T('בקולו של ') + reader : '')),
       ring, phase, time, line,
       h('div', { class: 'controls' }, toggle)
     ]);
 
+    try {
+      if (navigator.mediaSession) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: m ? m.name : T('שעון מדיטציה'), artist: T('מרחב') });
+        navigator.mediaSession.setActionHandler('pause', function () { if (ctx.state === 'running') toggle.click(); });
+        navigator.mediaSession.setActionHandler('play', function () { if (ctx.state !== 'running') toggle.click(); });
+      }
+    } catch (e) {}
     var lock = null;
     function awake() { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {}); }
     function vis() { if (document.visibilityState === 'visible') awake(); }
@@ -440,10 +448,25 @@
 
   /* ---------- אולפן ---------- */
   function studio() {
+    var mine = h('section', { class: 'mine' }), allHead = h('h3', { hidden: true }, T('כל המדיטציות'));
     view.append(
       h('header', { class: 'page-head' }, h('h1', {}, T('הקלטה בקול שלכם')), h('p', {}, T('בוחרים מדיטציה וקוראים שורה אחר שורה. את השקט בין השורות האתר מוסיף לבד, לפי הזמן שהמתרגל בוחר.'))),
-      h('p', { class: 'note' }, Store.shared ? T('הקלטה שתשמרו תהיה זמינה לכל מי שנכנס לאתר.') : T('כרגע הקלטה נשמרת רק במכשיר הזה. שיתוף לכולם עוד לא חובר.')),
-      h('ul', { class: 'list' }, MEDS.map(function (m) { return row(m, function () { recorder(m); }); })));
+      h('p', { class: 'note' }, Store.shared ? T('הקלטה שתשמרו תהיה זמינה לכל מי שנכנס לאתר.') : T('ההקלטות נשמרות במכשיר הזה, ורק אתם שומעים אותן.')),
+      mine, allHead,
+      h('ul', { class: 'list all' }, MEDS.map(function (m) { return row(m, function () { recorder(m); }); })));
+    Promise.all(MEDS.map(function (m) { return Store.list(rid(m)).then(function (l) { return [m, l]; }, function () { return [m, []]; }); })).then(function (all) {
+      var got = all.filter(function (x) { return x[1].length; });
+      if (!got.length || !mine.isConnected) return;
+      mine.append(h('h3', {}, T('ההקלטות שלי')), h('ul', { class: 'list' }, got.map(function (x) {
+        var r = row(x[0], function () { recorder(x[0]); });
+        r.querySelector('small').textContent = x[1].length + ' ' + T('הקלטות') + ' · ' + new Date(x[1][0].created).toLocaleDateString(LOC);
+        return r;
+      })));
+      allHead.hidden = false;
+      [].forEach.call(view.querySelectorAll('.all .item'), function (li, i) {
+        if (all[i][1].length) li.querySelector('strong').append(h('em', { class: 'badge' }, T('הוקלט')));
+      });
+    });
   }
 
   function recorder(m) {
@@ -570,8 +593,8 @@
         h('div', {}, h('dt', {}, T('ימים ברצף')), h('dd', {}, String(streak))),
         h('div', {}, h('dt', {}, T('דקות בסך הכול')), h('dd', {}, String(total))),
         h('div', {}, h('dt', {}, T('ישיבות')), h('dd', {}, String(log.length)))),
-      month,
-      h('p', { class: 'note' }, T('היומן נשמר רק במכשיר הזה.')));
+      h('h3', {}, T('28 הימים האחרונים')), month,
+      h('p', { class: 'note' }, (log.length ? '' : T('כל יום שתתרגלו יידלק כאן בעיגול. ')) + T('היומן נשמר רק במכשיר הזה.')));
   }
 
   /* ---------- שמיים ---------- */
