@@ -476,3 +476,8 @@ html body .item .fav{border-color:transparent!important;background:none!importan
 [data-theme=dark] .close,[data-theme=dark] .theme{background:rgba(20,34,42,.62);border:1px solid rgba(255,245,220,.34);color:#f3edd9}
 [data-theme=dark] .close svg,[data-theme=dark] .theme svg{stroke:#f3edd9}
 [data-theme=dark] .fav-top[aria-pressed=true]{color:#f0a79b}
+
+/* ===== כל הכפתורים: מרובעים וחדים (ללא עיגול) ===== */
+html body :is(button:not(.orb),.voice,.tabs,.tabs button,.chips button,.primary,.ghost,.theme,.close,.fav,.fav-top,.rec,.item .fav,.row,.item,.tts-select,.write,.note-card,.field input,.badge,input,textarea,select,details,summary),
+html body .close.fav-top,html body .theme,html body .close,html body .fav,html body .item .fav,html body button.rec.rec.rec,
+html body .sheet-body :is(button,.voice,.chips button,.primary,.ghost,details,summary,input,select,textarea){border-radius:0!important}
