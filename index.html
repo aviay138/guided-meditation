@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>קול דממה · מדיטציה מודרכת</title>
-<meta name="description" content="מדיטציות מודרכות בעברית, יהודיות ומיינדפולנס, בקול שלכם. עם שעון מדיטציה ופעמון סיום.">
-<meta name="theme-color" content="#171438">
-<meta property="og:title" content="קול דממה · מדיטציה מודרכת">
-<meta property="og:description" content="מדיטציות בעברית, אולפן להקלטה בקולכם, שעון ופעמון.">
+<title>מרחב · מדיטציות מודרכות</title>
+<meta name="description" content="מקום שקט להאט בו: מדיטציות מודרכות בעברית, הקלטה בקול שלכם, שעון ופעמון.">
+<meta name="theme-color" content="#f1ecfb">
+<meta property="og:title" content="מרחב · מדיטציות מודרכות">
+<meta property="og:description" content="מקום שקט להאט בו.">
 <meta property="og:image" content="https://aviay138.github.io/guided-meditation/og.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -18,25 +18,26 @@
 <div class="sky" aria-hidden="true">
   <canvas id="stars"></canvas>
   <svg class="hills" viewBox="0 0 400 140" preserveAspectRatio="none">
-    <path d="M0 78C60 40 110 52 165 74S290 36 400 64V140H0Z" fill="#2b2257" opacity=".75"/>
-    <path d="M0 104C70 76 130 112 205 98S320 70 400 100V140H0Z" fill="#1d1743"/>
-    <path d="M0 126C90 108 170 134 260 122S350 112 400 122V140H0Z" fill="#120f2e"/>
+    <path d="M0 78C60 40 110 52 165 74S290 36 400 64V140H0Z" fill="#d8ccf5" opacity=".55"/>
+    <path d="M0 104C70 76 130 112 205 98S320 70 400 100V140H0Z" fill="#c4e6df" opacity=".6"/>
+    <path d="M0 126C90 108 170 134 260 122S350 112 400 122V140H0Z" fill="#f8dcc9" opacity=".7"/>
   </svg>
 </div>
 
 <main id="view" class="view"></main>
 
 <nav class="tabs" id="tabs" aria-label="ניווט">
-  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 4c3 3 4 6 4 9a4 4 0 0 1-8 0c0-3 1-6 4-9ZM3 12c1 6 5 8 9 8s8-2 9-8c-3 0-5 2-5 2M8 14s-2-2-5-2"/></svg><span>מדיטציות</span></button>
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 4c3 3 4 6 4 9a4 4 0 0 1-8 0c0-3 1-6 4-9ZM3 12c1 6 5 8 9 8s8-2 9-8c-3 0-5 2-5 2M8 14s-2-2-5-2"/></svg><span>בית</span></button>
   <button data-tab="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>שעון</span></button>
-  <button data-tab="studio"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>להקליט</span></button>
-  <button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5Z"/></svg><span>המסע שלי</span></button>
+  <button data-tab="studio"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>הקלטה</span></button>
+  <button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5Z"/></svg><span>יומן</span></button>
 </nav>
 
 <div id="layer" class="layer" hidden></div>
 
 <script src="config.js"></script>
 <script src="meditations.js"></script>
+<script src="meditations-more.js"></script>
 <script src="audio.js"></script>
 <script src="store.js"></script>
 <script src="app.js"></script>

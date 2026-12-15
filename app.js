@@ -96,9 +96,9 @@
 
   function row(m, onClick) {
     return h('li', {}, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
-      h('span', { class: 'moon', 'aria-hidden': 'true' }),
+      h('span', { class: 'row-min' }, h('b', {}, String(m.min)), h('i', {}, 'דק׳')),
       h('span', { class: 'row-text' }, h('strong', {}, m.name), h('small', {}, m.sub)),
-      h('span', { class: 'row-min' }, m.min + ' דק׳')));
+      h('span', { class: 'moon', 'aria-hidden': 'true' })));
   }
 
   function home() {
@@ -110,16 +110,16 @@
         list.append(row(m, function () { detail(m); }));
       });
       note.textContent = cat === 'jewish'
-        ? 'ההדרכות נכתבו במיוחד לאתר. רובן בהשראת השיטות שתיאר הרב אריה קפלן בספרו Jewish Meditation, ואינן ציטוט ממנו.'
+        ? 'תרגולים מהמסורת היהודית, בניסוח חדש. רובם בהשראת השיטות שתיאר אריה קפלן בספרו Jewish Meditation, ואינם ציטוט ממנו.'
         : '';
     }
     view.append(
       h('header', { class: 'hero' },
-        h('p', { class: 'brand' }, 'קול דממה'),
+        h('p', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true', html: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10.5" pathLength="100" stroke-dasharray="84 16" transform="rotate(-62 14 14)"/><circle class="dot" cx="21.6" cy="6.6" r="1.7"/></svg>' }), 'מרחב'),
         h('button', { type: 'button', class: 'orb', hue: suggested.hue, 'aria-label': 'להתחיל: ' + suggested.name, onclick: function () { detail(suggested); } },
           h('span', { class: 'orb-core' })),
         h('h1', {}, g[0]),
-        h('p', {}, 'לרגע הזה מתאימה ', h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
+        h('p', {}, 'מתאים לעכשיו: ', h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
       chips(window.CATEGORIES, prefs.cat, fill, 'סינון'),
       list, note);
     fill(prefs.cat);
@@ -301,7 +301,7 @@
   /* ---------- אולפן ---------- */
   function studio() {
     view.append(
-      h('header', { class: 'page-head' }, h('h1', {}, 'להקליט בקולכם'), h('p', {}, 'בוחרים מדיטציה וקוראים שורה אחר שורה. את השקט בין השורות האתר מוסיף לבד, לפי הזמן שהמתרגל בוחר.')),
+      h('header', { class: 'page-head' }, h('h1', {}, 'הקלטה בקול שלכם'), h('p', {}, 'בוחרים מדיטציה וקוראים שורה אחר שורה. את השקט בין השורות האתר מוסיף לבד, לפי הזמן שהמתרגל בוחר.')),
       h('p', { class: 'note' }, Store.shared ? 'הקלטה שתשמרו תהיה זמינה לכל מי שנכנס לאתר.' : 'כרגע הקלטה נשמרת רק במכשיר הזה. שיתוף לכולם עוד לא חובר.'),
       h('ul', { class: 'list' }, MEDS.map(function (m) { return row(m, function () { recorder(m); }); })));
   }
@@ -425,7 +425,7 @@
       month.append(h('i', { class: v ? 'lit' : '', style: v ? 'opacity:' + Math.min(1, .45 + v / 30) : null, title: day.toLocaleDateString('he-IL') + ': ' + mins(v) }));
     }
     view.append(
-      h('header', { class: 'page-head' }, h('h1', {}, 'המסע שלי'), h('p', {}, log.length ? 'כל ירח מואר הוא יום שבו עצרתם.' : 'אחרי המדיטציה הראשונה יידלק כאן ירח.')),
+      h('header', { class: 'page-head' }, h('h1', {}, 'יומן'), h('p', {}, log.length ? 'כל נקודת אור היא יום שבו עצרתם.' : 'אחרי המדיטציה הראשונה תידלק כאן נקודת אור.')),
       h('dl', { class: 'stats' },
         h('div', {}, h('dt', {}, 'ימים ברצף'), h('dd', {}, String(streak))),
         h('div', {}, h('dt', {}, 'דקות בסך הכול'), h('dd', {}, String(total))),
@@ -439,12 +439,12 @@
     var c = document.getElementById('stars'), g = c.getContext('2d'), stars = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function size() {
       c.width = innerWidth; c.height = innerHeight; stars = [];
-      for (var i = 0; i < Math.min(110, innerWidth / 6); i++) stars.push([Math.random() * c.width, Math.random() * c.height * .8, Math.random() * 1.3 + .3, Math.random() * 6]);
+      for (var i = 0; i < Math.min(60, innerWidth / 10); i++) stars.push([Math.random() * c.width, Math.random() * c.height * .8, Math.random() * 2.2 + .6, Math.random() * 6]);
       draw(0);
     }
     function draw(t) {
-      g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#fff4dc';
-      stars.forEach(function (s) { g.globalAlpha = .3 + .35 * (1 + Math.sin(t / 1400 + s[3])) / 2; g.beginPath(); g.arc(s[0], s[1], s[2], 0, 7); g.fill(); });
+      g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#ffffff';
+      stars.forEach(function (s) { g.globalAlpha = .25 + .6 * (1 + Math.sin(t / 1600 + s[3])) / 2; g.beginPath(); g.arc(s[0], s[1], s[2], 0, 7); g.fill(); });
     }
     addEventListener('resize', size); size();
     if (!still) setInterval(function () { if (!document.hidden) draw(performance.now()); }, 90);
