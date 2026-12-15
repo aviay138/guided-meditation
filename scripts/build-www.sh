@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# מעתיק את קבצי האתר אל www כדי ש-Capacitor יארוז אותם באפליקציה (כולל הקולות, כך שהכול עובד בלי אינטרנט)
+set -e
+cd "$(dirname "$0")/.."
+rm -rf www && mkdir www
+cp index.html style.css config.js meditations.js meditations-more.js meditations-en.js audio.js store.js app.js i18n.js manifest.webmanifest icon-*.png og.jpg privacy.html www/ 2>/dev/null || true
+cp -R fonts sounds voice www/
+echo "www מוכן: $(du -sh www | cut -f1)"

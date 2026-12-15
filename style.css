@@ -526,3 +526,6 @@ html body .item .fav{background:none!important;border-color:transparent!importan
 html[data-theme=dark] body .voice.voice.voice[aria-pressed=true]{background:rgba(240,207,138,.2)!important;border-color:#f0cf8a!important;box-shadow:none!important}
 html[data-theme=dark] body .voice.voice.voice[aria-pressed=true] *{color:#fff!important}
 html body button.rec.rec.rec.rec{border-radius:50%!important}
+.time-input{margin-inline-start:auto;padding:10px 14px;border:1.5px solid var(--soft);background:#fffaf0;color:var(--ink);font:inherit;font-size:1.1rem;min-height:44px;border-radius:12px}
+[data-theme=dark] .time-input{background:rgba(255,245,220,.08)}
+.reminder .range{margin-top:12px}

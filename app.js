@@ -477,6 +477,33 @@
   }
 
   /* ---------- שעון ---------- */
+  /* ---------- תזכורת יומית (באפליקציה המותקנת בלבד) ---------- */
+  var Native = (function () {
+    var C = window.Capacitor, LN = C && C.Plugins && C.Plugins.LocalNotifications;
+    return { ok: !!(C && C.isNativePlatform && C.isNativePlatform() && LN), LN: LN };
+  })();
+  function reminderBlock() {
+    if (!Native.ok) return '';
+    var r = prefs.reminder || { on: false, time: '20:30' };
+    var msg = h('p', { class: 'muted' }, r.on ? T('התזכורת נקבעה לשעה ') + r.time : '');
+    var time = h('input', { type: 'time', class: 'time-input', value: r.time, 'aria-label': T('שעת התזכורת'), onchange: function (e) { r = { on: r.on, time: e.target.value || '20:30' }; setPref('reminder', r); if (r.on) apply(); } });
+    function apply() {
+      var hm = r.time.split(':'), LN = Native.LN;
+      var off = function () { return LN.cancel({ notifications: [{ id: 1 }] }).catch(function () {}); };
+      if (!r.on) { off().then(function () { msg.textContent = T('התזכורת בוטלה.'); }); return; }
+      LN.requestPermissions().then(function (p) {
+        if (p.display !== 'granted') { r = { on: false, time: r.time }; setPref('reminder', r); show('timer'); return; }
+        return off().then(function () {
+          return LN.schedule({ notifications: [{ id: 1, title: T('מרחב'), body: T('רגע של שקט מחכה לך'), schedule: { on: { hour: +hm[0], minute: +hm[1] }, allowWhileIdle: true } }] });
+        }).then(function () { msg.textContent = T('התזכורת נקבעה לשעה ') + r.time; });
+      }).catch(function () { msg.textContent = T('לא הצלחתי לקבוע תזכורת. אשרו התראות בהגדרות המכשיר.'); });
+    }
+    return h('section', { class: 'reminder' },
+      h('h3', {}, T('תזכורת יומית')),
+      chips([[0, T('כבויה')], [1, T('פעילה')]], r.on ? 1 : 0, function (v) { r = { on: !!v, time: r.time }; setPref('reminder', r); apply(); }, T('תזכורת יומית')),
+      h('label', { class: 'range' }, T('שעת התזכורת'), time), msg);
+  }
+
   function timerScreen() {
     var out = h('output', {}, mins(prefs.minutes));
     var dial = h('input', { type: 'range', min: '1', max: '60', value: prefs.minutes, 'aria-label': T('משך בדקות'), oninput: function (e) {
@@ -488,6 +515,7 @@
       h('h3', {}, T('פעמון ביניים')),
       chips([[0, T('בלי')], [1, T('כל דקה')], [3, T('כל 3 דקות')], [5, T('כל 5 דקות')], [10, T('כל 10 דקות')]], prefs.interval, function (v) { setPref('interval', v); }, T('פעמון ביניים')),
       h('div', {}, soundControls()),
+      reminderBlock(),
       h('button', { type: 'button', class: 'primary', onclick: function () { Sound.reset(); Sound.get(); player(null, prefs.minutes * 60); } }, T('להתחיל לשבת')),
       h('p', { class: 'note' }, T('השאירו את המסך דולק. נעילה של הטלפון עלולה להשתיק את הפעמון.')));
   }

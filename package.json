@@ -1,0 +1,21 @@
+{
+  "name": "merhav",
+  "version": "1.0.0",
+  "private": true,
+  "description": "מרחב: מדיטציות מודרכות. עטיפת iOS/Android עם Capacitor",
+  "scripts": {
+    "build": "bash scripts/build-www.sh",
+    "ios:add": "npm run build && npx cap add ios && bash scripts/patch-ios.sh",
+    "ios:sync": "npm run build && npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "android:add": "npm run build && npx cap add android",
+    "android:sync": "npm run build && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.0"
+  }
+}
