@@ -525,3 +525,4 @@ html body .primary:active{transform:scale(.97);filter:brightness(.85)}
 html body .item .fav{background:none!important;border-color:transparent!important}
 html[data-theme=dark] body .voice.voice.voice[aria-pressed=true]{background:rgba(240,207,138,.2)!important;border-color:#f0cf8a!important;box-shadow:none!important}
 html[data-theme=dark] body .voice.voice.voice[aria-pressed=true] *{color:#fff!important}
+html body button.rec.rec.rec.rec{border-radius:50%!important}
