@@ -120,8 +120,8 @@
   function gKey() { try { return localStorage.getItem('kd.gkey') || ''; } catch (e) { return ''; } }
   /* ---------- קול מובנה: הקראה שהופקה מראש בקול עצבי, בלי מפתח ובלי הגדרות ---------- */
   var BUILT = { id: '__b', built: true, reader: T('קול מובנה') };
-  var BUILT_F = { id: '__bf', built: true, reader: T('קול נשי') };
-  var BUILT_M = { id: '__bm', built: true, reader: T('קול גברי') };
+  var BUILT_F = { id: '__bf', built: true, reader: T('גפן') };
+  var BUILT_M = { id: '__bm', built: true, reader: T('נהר') };
   function builtDir(v) {
     if (v === BUILT) return 'voice/he';
     return 'voice/v2/' + (window.LANG === 'en' ? 'en' : 'he') + (v === BUILT_M ? '-m' : '-f');
@@ -299,8 +299,8 @@
       });
       if (v2man === null) v2manifest().then(function () { if (!closed) renderVoices(lastList); });
       if (v2has(v2man, m)) {
-        option(BUILT_F, T('קול נשי'), T('מדריך מוקלט מראש, קול עצבי רגוע'));
-        option(BUILT_M, T('קול גברי'), T('מדריך מוקלט מראש, קול עצבי רגוע'));
+        option(BUILT_F, T('גפן'), T('קול נשי רגוע, מוקלט מראש'));
+        option(BUILT_M, T('נהר'), T('קול גברי רגוע, מוקלט מראש'));
       }
       option(null, T('בלי קול'), T('הטקסט מופיע על המסך, שורה אחר שורה'));
       if (window.LANG !== 'en' && !m.novoice) option(BUILT, T('קול מובנה'), T('קול עצבי שנשמע אנושי, בלי הגדרות'));

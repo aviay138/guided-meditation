@@ -74,6 +74,7 @@
     'הכתיבה שלי': 'My writing',
     'לכתוב מה עלה': 'Write what came up',
     'תרגולים עדינים שמתחילים מהגוף. הם לא תחליף לטיפול. אם משהו מציף, אפשר לעצור בכל רגע, לפקוח עיניים ולהסתכל בחדר.': 'Gentle practices that start from the body. They are not a substitute for therapy. If anything feels overwhelming, you can stop at any time, open your eyes and look around the room.',
+    'גפן': 'Gefen', 'נהר': 'Nahar', 'קול נשי רגוע, מוקלט מראש': 'A calm female voice, pre-recorded', 'קול גברי רגוע, מוקלט מראש': 'A calm male voice, pre-recorded',
     'תזכורת יומית': 'Daily reminder', 'כבויה': 'Off', 'פעילה': 'On', 'שעת התזכורת': 'Reminder time', 'רגע של שקט מחכה לך': 'A quiet moment is waiting for you', 'התזכורת נקבעה לשעה ': 'Reminder set for ', 'התזכורת בוטלה.': 'Reminder turned off.', 'לא הצלחתי לקבוע תזכורת. אשרו התראות בהגדרות המכשיר.': 'Could not set the reminder. Allow notifications in your device settings.',
     'קול מובנה': 'Built-in voice', 'קול נשי': 'Female voice', 'קול גברי': 'Male voice', 'מדריך מוקלט מראש, קול עצבי רגוע': 'A pre-recorded guide with a calm neural voice', 'קול עצבי שנשמע אנושי, בלי הגדרות': 'A human-sounding voice, no setup', 'לא הצלחתי לטעון את הקול. בדקו חיבור לאינטרנט, או בחרו קול אחר.': 'Could not load the voice. Check your connection or pick another voice.',
     'קול של גוגל': 'Google voice', 'קול של גוגל (איכות גבוהה)': 'Google voice (high quality)', 'קול עצבי שנשמע אנושי': 'A neural voice that sounds human', 'דורש מפתח חינמי, פעם אחת': 'Needs a free key, set up once',
