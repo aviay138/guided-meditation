@@ -465,3 +465,10 @@ body::after{opacity:.34;background-image:var(--noise)}
 .hero .brand{color:var(--ink)}
 html body .item .fav{border-color:transparent!important;background:none!important}
 #stars{display:none!important}
+
+/* ===== מצב כהה: כרטיסי "מי מקריא" קריאים (רקע כהה, טקסט בהיר) ===== */
+[data-theme=dark] .voice{background:rgba(255,245,220,.07);border:1px solid rgba(255,245,220,.26);color:#f3edd9}
+[data-theme=dark] .voice strong{color:#f3edd9}
+[data-theme=dark] .voice small{color:#b3d2c8}
+[data-theme=dark] .voice[aria-pressed=true]{background:rgba(232,194,122,.16);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+[data-theme=dark] .voice[aria-pressed=true] small{color:#d9e6dc}
