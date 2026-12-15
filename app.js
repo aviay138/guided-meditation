@@ -94,11 +94,23 @@
     return ['לילה טוב', 'sleep'];
   }
 
-  function row(m, onClick) {
-    return h('li', {}, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9-9.4C2 7.800 4.200 5 7.200 5c1.900 0 3.700 1 4.800 2.700C13.100 6 14.900 5 16.800 5c3 0 5.200 2.800 4.200 6.100-1.500 4.800-9 9.400-9 9.400Z"/></svg>';
+  function isFav(id) { return (prefs.favs || []).indexOf(id) >= 0; }
+  function favButton(m, cls, after) {
+    var b = h('button', { type: 'button', class: cls, 'aria-pressed': String(isFav(m.id)), 'aria-label': 'מועדף: ' + m.name, html: HEART, onclick: function (e) {
+      e.stopPropagation();
+      var f = (prefs.favs || []).filter(function (x) { return x !== m.id; });
+      if (!isFav(m.id)) f.push(m.id);
+      setPref('favs', f); b.setAttribute('aria-pressed', String(isFav(m.id)));
+      if (after) after();
+    } });
+    return b;
+  }
+  function row(m, onClick, after) {
+    return h('li', { class: 'item' }, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
       h('span', { class: 'row-min' }, h('b', {}, String(m.min)), h('i', {}, 'דק׳')),
       h('span', { class: 'row-text' }, h('strong', {}, m.name), h('small', {}, m.sub)),
-      h('span', { class: 'moon', 'aria-hidden': 'true' })));
+      h('span', { class: 'moon', 'aria-hidden': 'true' })), favButton(m, 'fav', after));
   }
 
   function home() {
@@ -106,10 +118,11 @@
     var list = h('ul', { class: 'list' }), note = h('p', { class: 'note' });
     function fill(cat) {
       setPref('cat', cat); list.innerHTML = '';
-      MEDS.filter(function (m) { return cat === 'all' || m.cat === cat; }).forEach(function (m) {
-        list.append(row(m, function () { detail(m); }));
+      var shown = MEDS.filter(function (m) { return cat === 'all' || (cat === 'fav' ? isFav(m.id) : m.cat === cat); });
+      shown.forEach(function (m) {
+        list.append(row(m, function () { detail(m); }, cat === 'fav' ? function () { fill('fav'); } : null));
       });
-      note.textContent = cat === 'jewish'
+      note.textContent = cat === 'fav' && !shown.length ? 'עוד אין מועדפים. לחצו על הלב ליד מדיטציה כדי לשמור אותה כאן.' : cat === 'jewish'
         ? 'תרגולים מהמסורת היהודית, בניסוח חדש. רובם בהשראת השיטות שתיאר אריה קפלן בספרו Jewish Meditation, ואינם ציטוט ממנו.'
         : '';
     }
@@ -120,7 +133,7 @@
           h('span', { class: 'orb-core' })),
         h('h1', {}, g[0]),
         h('p', {}, 'מתאים לעכשיו: ', h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
-      chips(window.CATEGORIES, prefs.cat, fill, 'סינון'),
+      chips([window.CATEGORIES[0], ['fav', 'מועדפים']].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, 'סינון'),
       list, note);
     fill(prefs.cat);
   }
@@ -174,7 +187,7 @@
     durations.sort(function (a, b) { return a - b; });
 
     openLayer('sheet', m.hue, [
-      closeButton(),
+      closeButton(), favButton(m, 'close fav-top'),
       h('div', { class: 'sheet-body' },
         h('span', { class: 'moon big', 'aria-hidden': 'true' }),
         h('h2', {}, m.name), h('p', { class: 'sub' }, m.sub),
@@ -451,6 +464,14 @@
   })();
 
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !layer.hidden) { var x = layer.querySelector('.close'); if (x) x.click(); } });
+  var meta = document.querySelector('meta[name=theme-color]');
+  function theme(t) {
+    document.documentElement.dataset.theme = t; if (meta) meta.content = t === 'dark' ? '#0a1b44' : '#f2fafc';
+  }
+  theme(document.documentElement.dataset.theme || 'light');
+  document.getElementById('theme').addEventListener('click', function () {
+    var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setPref('theme', t); theme(t);
+  });
   show('home');
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
