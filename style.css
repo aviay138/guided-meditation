@@ -472,3 +472,7 @@ html body .item .fav{border-color:transparent!important;background:none!importan
 [data-theme=dark] .voice small{color:#b3d2c8}
 [data-theme=dark] .voice[aria-pressed=true]{background:rgba(232,194,122,.16);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 [data-theme=dark] .voice[aria-pressed=true] small{color:#d9e6dc}
+/* מצב כהה: כפתורי סגירה / מועדפים / מצב כהה — רקע כהה ואייקון בהיר */
+[data-theme=dark] .close,[data-theme=dark] .theme{background:rgba(20,34,42,.62);border:1px solid rgba(255,245,220,.34);color:#f3edd9}
+[data-theme=dark] .close svg,[data-theme=dark] .theme svg{stroke:#f3edd9}
+[data-theme=dark] .fav-top[aria-pressed=true]{color:#f0a79b}
