@@ -319,8 +319,9 @@
         h('h2', {}, m.name), h('p', { class: 'sub' }, m.sub),
         h('h3', {}, T('כמה זמן')),
         chips(durations.map(function (d) { return [d, d + T(' דק׳')]; }), minutes, function (v) { minutes = v; }, T('משך')),
-        h('h3', {}, T('מי מקריא')), voices,
+        h('h3', {}, T('מי מקריא')),
         h('button', { type: 'button', class: 'link', onclick: function () { recorder(m); } }, T('להקליט את המדיטציה בקולי')),
+        voices,
         soundControls(),
         h('details', {}, h('summary', {}, T('לקרוא את כל ההדרכה')), m.lines.map(function (l) { return h('p', { class: 'script' }, l[0]); })),
         h('div', { class: 'dock' }, status, startBtn))
