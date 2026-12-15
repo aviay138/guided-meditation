@@ -26,6 +26,7 @@
   function mins(n) { return n === 1 ? 'דקה' : n + ' דקות'; }
 
   var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all' }, read('kd.prefs', {}));
+  if (!Array.isArray(prefs.ambient)) prefs.ambient = prefs.ambient && prefs.ambient !== 'none' ? [prefs.ambient] : [];
   function setPref(k, v) { prefs[k] = v; write('kd.prefs', prefs); }
 
   function chips(options, current, onPick, label) {
@@ -43,16 +44,21 @@
     var preview = null, previewTimer = 0;
     function stopPreview() { clearTimeout(previewTimer); if (preview) { preview.stop(); preview = null; } }
     var bells = Object.keys(Sound.BELLS).map(function (k) { return [k, Sound.BELLS[k].name]; });
-    var amb = Object.keys(Sound.AMBIENTS).map(function (k) { return [k, Sound.AMBIENTS[k]]; });
+    var row = h('div', { class: 'chips', role: 'group', 'aria-label': 'צלילי רקע' });
+    Object.keys(Sound.AMBIENTS).forEach(function (k) {
+      var b = h('button', { type: 'button', 'aria-pressed': String(prefs.ambient.indexOf(k) >= 0), onclick: function () {
+        var on = prefs.ambient.indexOf(k) < 0;
+        setPref('ambient', on ? prefs.ambient.concat(k) : prefs.ambient.filter(function (x) { return x !== k; }));
+        b.setAttribute('aria-pressed', String(on));
+        stopPreview(); preview = Sound.ambient(prefs.ambient, prefs.volume); previewTimer = setTimeout(stopPreview, 7000);
+      } }, Sound.AMBIENTS[k]);
+      row.append(b);
+    });
     return [
       h('h3', {}, 'פעמון'),
       chips(bells, prefs.bell, function (v) { setPref('bell', v); Sound.bell(v, 0, 'start'); }, 'סוג הפעמון'),
       h('button', { type: 'button', class: 'link', onclick: function () { Sound.bell(prefs.bell, 0, 'end'); } }, 'לשמוע את פעמון הסיום'),
-      h('h3', {}, 'צליל רקע'),
-      chips(amb, prefs.ambient, function (v) {
-        setPref('ambient', v); stopPreview();
-        preview = Sound.ambient(v, prefs.volume); previewTimer = setTimeout(stopPreview, 6000);
-      }, 'צליל רקע'),
+      h('h3', {}, 'צלילי רקע (אפשר לערבב)'), row,
       h('label', { class: 'range' }, 'עוצמת הרקע', h('input', { type: 'range', min: '0', max: '1', step: '.05', value: prefs.volume, oninput: function (e) {
         setPref('volume', +e.target.value); if (preview) preview.volume(prefs.volume);
       } }))
