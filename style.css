@@ -481,3 +481,31 @@ html body .item .fav{border-color:transparent!important;background:none!importan
 html body :is(button:not(.orb),.voice,.tabs,.tabs button,.chips button,.primary,.ghost,.theme,.close,.fav,.fav-top,.rec,.item .fav,.row,.item,.tts-select,.write,.note-card,.field input,.badge,input,textarea,select,details,summary),
 html body .close.fav-top,html body .theme,html body .close,html body .fav,html body .item .fav,html body button.rec.rec.rec,
 html body .sheet-body :is(button,.voice,.chips button,.primary,.ghost,details,summary,input,select,textarea){border-radius:0!important}
+
+/* ===== גרייד פילם: צללים תכלכלים, אורות חמים, שחורים מורמים, גרגר וחיתוך עדין ===== */
+:root{--bg:#e7ebd9;--ink:#27403c;--mist:#5d7670;--accent:#2d8774;--accent2:#c48a52;--rose:#cf8574;--soft:rgba(70,100,88,.3);--paper:rgba(250,243,224,.78);--shadow:0 10px 30px rgba(40,100,95,.16)}
+[data-theme=dark]{--accent:#e6b878;--ink:#efe6cf;--mist:#a3c0b4}
+.sky{background:
+ radial-gradient(60vmax 34vmax at 80% 3%,rgba(255,208,140,.9),rgba(255,208,140,.25) 45%,transparent 70%),
+ linear-gradient(#7fb0b9 0%,#a6cdc4 26%,#d3dcc0 52%,#ecd6a6 78%,#e6b983 100%)}
+[data-theme=dark] .sky{background:
+ radial-gradient(44vmax 26vmax at 80% 6%,rgba(236,168,98,.32),transparent 70%),
+ linear-gradient(#0c242e 0%,#133740 42%,#1e4745 76%,#4a4a3a 100%)}
+.hills path:nth-child(1){fill:#9cc4a2!important;opacity:.75!important}
+.hills path:nth-child(2){fill:#5f9b83!important;opacity:.8!important}
+.hills path:nth-child(3){fill:#31695e!important;opacity:.88!important}
+[data-theme=dark] .hills path:nth-child(1){fill:#2b6862!important;opacity:.62!important}
+[data-theme=dark] .hills path:nth-child(2){fill:#1b4a49!important;opacity:.8!important}
+[data-theme=dark] .hills path:nth-child(3){fill:#0f3035!important;opacity:.92!important}
+.bubble,.moon,.orb-core{filter:saturate(.86) contrast(1.05)}
+.chips button[aria-pressed=true],.tabs button[aria-current]{background:linear-gradient(180deg,#3a9a86,#237a69);border-color:#237a69}
+[data-theme=dark] .chips button[aria-pressed=true],[data-theme=dark] .tabs button[aria-current]{background:#e6b878;border-color:#e6b878;color:#1d2f30}
+.primary,.view>.primary{background:linear-gradient(180deg,#3aa08a,#237a69)!important;box-shadow:0 8px 22px rgba(35,122,105,.34),inset 0 1px 0 rgba(255,240,210,.3)!important}
+[data-theme=dark] .primary{background:linear-gradient(180deg,#f0cd8c,#d6a455)!important;color:#22302f!important}
+.layer{background:radial-gradient(120% 52% at 50% 0%,hsl(var(--hue) 40% 80%),transparent 72%),linear-gradient(#f3ecd6,#e9ebd6 60%,hsl(calc(var(--hue) + 20) 28% 83%))}
+/* חיתוך חם ופרופיל קצוות כהים (ויניטה) */
+body::before{content:'';position:fixed;inset:0;z-index:89;pointer-events:none;
+ background:radial-gradient(125% 95% at 50% 42%,transparent 56%,rgba(20,32,28,.28) 100%),linear-gradient(rgba(255,178,100,.07),rgba(40,115,112,.06))}
+[data-theme=dark] body::before{background:radial-gradient(125% 95% at 50% 42%,transparent 50%,rgba(4,12,14,.42) 100%),linear-gradient(rgba(255,170,95,.05),rgba(30,100,100,.07))}
+body::after{opacity:.4}
+[data-theme=dark] body::after{opacity:.3}
