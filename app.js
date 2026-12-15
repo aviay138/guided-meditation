@@ -346,6 +346,7 @@
     function toggle() {
       if (rec && rec.state === 'recording') { rec.stop(); return; }
       recBtn.disabled = true; audio.pause();
+      try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
       var ready = stream ? Promise.resolve() : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
         if (!alive) { s.getTracks().forEach(function (t) { t.stop(); }); throw new Error('closed'); }
         stream = s;
