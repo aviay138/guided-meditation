@@ -294,31 +294,16 @@
       if (voice && !voice.auto && !voice.google && !voice.built) voice = list.filter(function (r) { return r.id === voice.id; })[0] || null;
       if (!voice && list.length) voice = list[0];
       if (!voice && !picked && window.LANG !== 'en' && !m.novoice) voice = BUILT;
-      if (!voice && !picked && canSpeak) voice = AUTO;
       list.forEach(function (r) {
         option(r, T('בקולו של ') + r.reader, (r.where === 'cloud' ? T('משותף לכולם') : T('שמור במכשיר הזה')) + ' · ' + new Date(r.created).toLocaleDateString(LOC));
       });
-      if (window.LANG !== 'en' && !m.novoice) option(BUILT, T('קול מובנה'), T('קול עצבי שנשמע אנושי, בלי הגדרות'));
       if (v2man === null) v2manifest().then(function () { if (!closed) renderVoices(lastList); });
       if (v2has(v2man, m)) {
         option(BUILT_F, T('קול נשי'), T('מדריך מוקלט מראש, קול עצבי רגוע'));
         option(BUILT_M, T('קול גברי'), T('מדריך מוקלט מראש, קול עצבי רגוע'));
       }
-      if (canSpeak) {
-        option(AUTO, T('קריינות אוטומטית'), T('הקול הכי טבעי שיש במכשיר הזה'));
-        if (voice === AUTO) {
-          var vs = ttsVoices();
-          if (vs.length) {
-            var sel = h('select', { class: 'tts-select', 'aria-label': T('בחירת קול') }, vs.map(function (v) { return h('option', { value: v.name }, v.name + ' (' + v.lang + ')'); }));
-            sel.value = (ttsPick() || {}).name;
-            sel.addEventListener('change', function () { setPref('ttsVoice', sel.value); ttsSay(m.lines[0][0]); });
-            voices.append(h('div', { class: 'tts-box' }, sel,
-              h('button', { type: 'button', class: 'link', onclick: function () { ttsSay(m.lines[0][0]); } }, T('לשמוע דוגמה')),
-              h('p', { class: 'muted' }, T('באייפון אפשר להוריד קול משופר: הגדרות, נגישות, תוכן מדובר, קולות. בכרום ובאדג׳ קולות המקוון של גוגל ושל מיקרוסופט נשמעים אנושיים יותר.'))));
-          } else voices.append(h('p', { class: 'muted' }, T('לא נמצא קול בעברית במכשיר הזה. אפשר להקליט בקולכם, או לפתוח את האתר בכרום או באדג׳.')));
-        }
-      }
       option(null, T('בלי קול'), T('הטקסט מופיע על המסך, שורה אחר שורה'));
+      if (window.LANG !== 'en' && !m.novoice) option(BUILT, T('קול מובנה'), T('קול עצבי שנשמע אנושי, בלי הגדרות'));
     }
     function refresh() { Store.list(rid(m)).then(function (l) { if (!closed) renderVoices(l); }); }
 
