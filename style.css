@@ -481,3 +481,5 @@ html body .item .fav{border-color:transparent!important;background:none!importan
 html body :is(button:not(.orb),.voice,.tabs,.tabs button,.chips button,.primary,.ghost,.theme,.close,.fav,.fav-top,.rec,.item .fav,.row,.item,.tts-select,.write,.note-card,.field input,.badge,input,textarea,select,details,summary),
 html body .close.fav-top,html body .theme,html body .close,html body .fav,html body .item .fav,html body button.rec.rec.rec,
 html body .sheet-body :is(button,.voice,.chips button,.primary,.ghost,details,summary,input,select,textarea){border-radius:0!important}
+html body .voice[aria-pressed=true]{border-color:var(--soft)!important;box-shadow:none!important;background:rgba(255,252,240,.9)}
+[data-theme=dark] body .voice[aria-pressed=true]{background:rgba(255,245,220,.1)}
