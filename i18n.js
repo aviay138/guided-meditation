@@ -41,6 +41,10 @@
     'קריינות אוטומטית': 'Automatic narration', 'הקול הכי טבעי שיש במכשיר הזה': 'The most natural voice available on this device', 'בחירת קול': 'Choose a voice', 'לשמוע דוגמה': 'Hear a sample',
     'באייפון אפשר להוריד קול משופר: הגדרות, נגישות, תוכן מדובר, קולות. בכרום ובאדג׳ קולות המקוון של גוגל ושל מיקרוסופט נשמעים אנושיים יותר.': 'On iPhone you can download an Enhanced voice: Settings, Accessibility, Spoken Content, Voices. In Chrome and Edge, the online Google and Microsoft voices sound the most human.',
     'לא נמצא קול בעברית במכשיר הזה. אפשר להקליט בקולכם, או לפתוח את האתר בכרום או באדג׳.': 'No voice was found for this language on this device. You can record your own voice, or open the site in Chrome or Edge.',
+    'קול של גוגל': 'Google voice', 'קול של גוגל (איכות גבוהה)': 'Google voice (high quality)', 'קול עצבי שנשמע אנושי': 'A neural voice that sounds human', 'דורש מפתח חינמי, פעם אחת': 'Needs a free key, set up once',
+    'מפתח API של גוגל': 'Google API key', 'כדי לשמוע קול עצבי של גוגל צריך מפתח API של Google Cloud עם Text-to-Speech. המפתח נשמר רק במכשיר הזה, ולא נשלח לשום מקום חוץ מגוגל.': 'To hear a Google neural voice you need a Google Cloud API key with Text-to-Speech enabled. The key is kept only on this device and is sent nowhere except to Google.',
+    'לפתוח את Google Cloud': 'Open Google Cloud', 'לשמור מפתח': 'Save key', 'טוען קולות…': 'Loading voices…', 'אישה': 'Female', 'גבר': 'Male', 'מכין דוגמה…': 'Preparing a sample…', 'מכין את הקול…': 'Preparing the voice…', 'להסיר את המפתח': 'Remove the key',
+    'גוגל דחתה את המפתח. בדקו שה-API של Text-to-Speech פעיל ושהמפתח מתאים לו.': 'Google rejected the key. Check that the Text-to-Speech API is enabled and that the key allows it.', 'לא הצלחתי להתחבר לגוגל. בדקו את החיבור ונסו שוב.': 'Could not reach Google. Check your connection and try again.',
     /* audio.js */
     'קערה טיבטית': 'Singing bowl', 'פעמון מקדש': 'Temple bell', 'פעמוני רוח': 'Wind chimes', 'מפל': 'Waterfall', "ג'ונגל": 'Jungle', 'גשם': 'Rain', 'גלים': 'Waves', 'נחל': 'Stream',
     'רוח': 'Wind', 'מדורה': 'Campfire', 'לילה': 'Night', 'ציפורים': 'Birds', 'בורדון': 'Drone', 'שקט': 'Silence',

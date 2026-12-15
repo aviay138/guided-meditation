@@ -115,6 +115,40 @@
     } });
     return b;
   }
+  /* ---------- קול עצבי של גוגל (המפתח נשמר רק במכשיר הזה) ---------- */
+  var GOOGLE = { id: '__g', google: true, reader: T('קול של גוגל') };
+  function gKey() { try { return localStorage.getItem('kd.gkey') || ''; } catch (e) { return ''; } }
+  var gVoiceCache = {};
+  function gLang() { return window.LANG === 'en' ? 'en-US' : 'he-IL'; }
+  function gVoices() {
+    var lang = gLang();
+    if (gVoiceCache[lang]) return gVoiceCache[lang];
+    return (gVoiceCache[lang] = fetch('https://texttospeech.googleapis.com/v1/voices?languageCode=' + lang + '&key=' + encodeURIComponent(gKey()))
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (j) {
+        function rank(n) { return /chirp3-hd/i.test(n) ? 6 : /chirp-hd/i.test(n) ? 5 : /studio/i.test(n) ? 4 : /neural2/i.test(n) ? 3 : /wavenet/i.test(n) ? 2 : 1; }
+        return (j.voices || []).filter(function (v) { return !/polyglot/i.test(v.name); }).sort(function (x, y) { return rank(y.name) - rank(x.name) || (x.name < y.name ? -1 : 1); });
+      }).catch(function (e) { delete gVoiceCache[lang]; throw e; }));
+  }
+  function gSynth(text, voiceName, ctx) {
+    var lang = gLang(), id = 'https://gtts.local/' + encodeURIComponent(voiceName) + '/' + encodeURIComponent(text);
+    function decode(ab) { return new Promise(function (ok, no) { ctx.decodeAudioData(ab.slice(0), ok, no); }); }
+    var cache = window.caches ? caches.open('kd-gtts') : Promise.resolve(null);
+    return cache.then(function (c) {
+      return (c ? c.match(id) : Promise.resolve(null)).then(function (hit) {
+        if (hit) return hit.arrayBuffer().then(decode);
+        return fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(gKey()), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ input: { text: text }, voice: { languageCode: lang, name: voiceName }, audioConfig: { audioEncoding: 'MP3', speakingRate: .88, sampleRateHertz: 24000 } })
+        }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(function (j) {
+          var bin = atob(j.audioContent), u = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+          if (c) c.put(id, new Response(u.buffer, { headers: { 'Content-Type': 'audio/mpeg' } }));
+          return decode(u.buffer);
+        });
+      });
+    });
+  }
   /* ---------- קריינות אוטומטית (קול הדפדפן הכי טבעי שיש) ---------- */
   var AUTO = { id: '__auto', auto: true, reader: T('קריינות אוטומטית') };
   var canSpeak = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
@@ -145,6 +179,10 @@
     u.rate = .85; u.pitch = 1; u.volume = 1;
     if (onend) u.onend = onend;
     speechSynthesis.speak(u);
+  }
+  function gErr(e) {
+    var s = e && e.message;
+    return s === '400' || s === '403' ? T('גוגל דחתה את המפתח. בדקו שה-API של Text-to-Speech פעיל ושהמפתח מתאים לו.') : T('לא הצלחתי להתחבר לגוגל. בדקו את החיבור ונסו שוב.');
   }
   function row(m, onClick, after) {
     return h('li', { class: 'item' }, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
@@ -200,12 +238,44 @@
         } }, T('מחיקה')));
         voices.append(line);
       }
-      if (voice && !voice.auto) voice = list.filter(function (r) { return r.id === voice.id; })[0] || null;
+      if (voice && !voice.auto && !voice.google) voice = list.filter(function (r) { return r.id === voice.id; })[0] || null;
       if (!voice && list.length) voice = list[0];
       if (!voice && !picked && canSpeak) voice = AUTO;
       list.forEach(function (r) {
         option(r, T('בקולו של ') + r.reader, (r.where === 'cloud' ? T('משותף לכולם') : T('שמור במכשיר הזה')) + ' · ' + new Date(r.created).toLocaleDateString(LOC));
       });
+      option(GOOGLE, T('קול של גוגל (איכות גבוהה)'), gKey() ? T('קול עצבי שנשמע אנושי') : T('דורש מפתח חינמי, פעם אחת'));
+      if (voice === GOOGLE) {
+        if (!gKey()) {
+          var keyIn = h('input', { type: 'text', class: 'tts-select', placeholder: 'AIza…', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', 'aria-label': T('מפתח API של גוגל') });
+          voices.append(h('div', { class: 'tts-box' },
+            h('p', { class: 'muted' }, T('כדי לשמוע קול עצבי של גוגל צריך מפתח API של Google Cloud עם Text-to-Speech. המפתח נשמר רק במכשיר הזה, ולא נשלח לשום מקום חוץ מגוגל.')),
+            h('a', { class: 'link', href: 'https://console.cloud.google.com/apis/library/texttospeech.googleapis.com', target: '_blank', rel: 'noopener' }, T('לפתוח את Google Cloud')),
+            keyIn,
+            h('button', { type: 'button', class: 'ghost', onclick: function () {
+              var k = keyIn.value.trim(); if (!k) return;
+              try { localStorage.setItem('kd.gkey', k); } catch (e) {}
+              gVoiceCache = {}; renderVoices(lastList);
+            } }, T('לשמור מפתח'))));
+        } else {
+          var gsel = h('select', { class: 'tts-select', 'aria-label': T('בחירת קול') }, h('option', {}, T('טוען קולות…')));
+          var gbox = h('div', { class: 'tts-box' }, gsel);
+          voices.append(gbox);
+          gVoices().then(function (vs) {
+            if (closed) return;
+            gsel.innerHTML = '';
+            vs.forEach(function (v) { gsel.append(h('option', { value: v.name }, v.name.replace(/^[a-z]{2}-[A-Z]{2}-/, '') + ' · ' + (v.ssmlGender === 'FEMALE' ? T('אישה') : T('גבר')))); });
+            gsel.value = prefs['gVoice' + window.LANG] && vs.some(function (v) { return v.name === prefs['gVoice' + window.LANG]; }) ? prefs['gVoice' + window.LANG] : (vs[0] || {}).name;
+            gsel.addEventListener('change', function () { setPref('gVoice' + window.LANG, gsel.value); });
+            gbox.append(h('button', { type: 'button', class: 'link', onclick: function () {
+              var c = Sound.get(); gstat.textContent = T('מכין דוגמה…');
+              gSynth(m.lines[0][0], gsel.value, c).then(function (b) { gstat.textContent = ''; Sound.play(b, c.currentTime + .05, 1, false); }, function (e) { gstat.textContent = gErr(e); });
+            } }, T('לשמוע דוגמה')));
+          }, function (e) { gsel.innerHTML = ''; gstat.textContent = gErr(e); });
+          var gstat = h('p', { class: 'muted', role: 'status' }); gbox.append(gstat);
+          gbox.append(h('button', { type: 'button', class: 'link', onclick: function () { try { localStorage.removeItem('kd.gkey'); } catch (e) {} gVoiceCache = {}; renderVoices(lastList); } }, T('להסיר את המפתח')));
+        }
+      }
       if (canSpeak) {
         option(AUTO, T('קריינות אוטומטית'), T('הקול הכי טבעי שיש במכשיר הזה'));
         if (voice === AUTO) {
@@ -227,8 +297,21 @@
     function start() {
       Sound.reset(); var ctx = Sound.get();   /* בתוך הלחיצה, כדי שהדפדפן ירשה צליל */
       if (voice && voice.auto && canSpeak) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
-      startBtn.disabled = true; status.textContent = voice && !voice.auto ? T('מביא את ההקלטה…') : '';
-      var load = voice && !voice.auto
+      startBtn.disabled = true; status.textContent = voice && voice.google ? T('מכין את הקול…') : voice && !voice.auto ? T('מביא את ההקלטה…') : '';
+      var load = voice && voice.google
+        ? gVoices().then(function (vs) {
+            var want = prefs['gVoice' + window.LANG], vn = (vs.filter(function (v) { return v.name === want; })[0] || vs[0] || {}).name, done = 0, out = [], idx = 0;
+            if (!vn) throw new Error('403');
+            return new Promise(function (ok, no) {
+              function next() {
+                if (idx >= m.lines.length) { if (done === m.lines.length) ok(out); return; }
+                var i = idx++;
+                gSynth(m.lines[i][0], vn, ctx).then(function (b) { out[i] = b; done++; status.textContent = T('מכין את הקול…') + ' ' + done + '/' + m.lines.length; next(); }, no);
+              }
+              for (var k = 0; k < 3; k++) next();
+            });
+          })
+        : voice && !voice.auto
         ? Store.load(voice).then(function (blobs) {
             return Promise.all(blobs.map(function (b) {
               return b.arrayBuffer().then(function (a) { return new Promise(function (ok, no) { ctx.decodeAudioData(a, ok, no); }); });
@@ -236,7 +319,7 @@
           })
         : Promise.resolve(null);
       load.then(function (buffers) { if (!closed) player(m, minutes * 60, buffers, voice && !voice.auto && voice.reader, !!(voice && voice.auto)); },
-        function () { startBtn.disabled = false; status.textContent = T('לא הצלחתי לנגן את ההקלטה הזו בדפדפן הזה. בחרו קול אחר או "בלי קול".'); });
+        function (e) { startBtn.disabled = false; status.textContent = voice && voice.google ? gErr(e) : T('לא הצלחתי לנגן את ההקלטה הזו בדפדפן הזה. בחרו קול אחר או "בלי קול".'); });
     }
 
     var durations = [3, 5, 10, 12, 15, 20, 30];
