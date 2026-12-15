@@ -464,3 +464,4 @@ body::after{opacity:.34;background-image:var(--noise)}
 .logo svg{stroke:var(--accent)}.logo .dot{fill:var(--accent)}
 .hero .brand{color:var(--ink)}
 html body .item .fav{border-color:transparent!important;background:none!important}
+#stars{display:none!important}
