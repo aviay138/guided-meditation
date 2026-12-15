@@ -529,3 +529,10 @@ html body button.rec.rec.rec.rec{border-radius:50%!important}
 .time-input{margin-inline-start:auto;padding:10px 14px;border:1.5px solid var(--soft);background:#fffaf0;color:var(--ink);font:inherit;font-size:1.1rem;min-height:44px;border-radius:12px}
 [data-theme=dark] .time-input{background:rgba(255,245,220,.08)}
 .reminder .range{margin-top:12px}
+
+/* הנגן תמיד כהה וקריא (לא נדרס על ידי רקע השכבות) */
+html body .layer.player{--ink:#f5efdc;--mist:#c3d4cb;--accent:#ecd08e;background:radial-gradient(110% 58% at 50% 0%,hsl(var(--hue) 45% 30%),transparent 74%),linear-gradient(#123343,#0d2230)!important;color:#f5efdc}
+html body .layer.player .phase{color:#ecd08e}
+html body .layer.player .line,html body .layer.player h2,html body .layer.player header small,html body .layer.player .time{color:#f5efdc}
+html body .layer.player header small,html body .layer.player .time{color:#c3d4cb}
+html body .layer.player .close{background:rgba(255,245,220,.14);border-color:rgba(255,245,220,.5);color:#f5efdc}
