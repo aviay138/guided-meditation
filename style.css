@@ -268,3 +268,5 @@ button:not(.orb),input,textarea,select,.voice,.tabs,.moon,.month i,.ring .done,d
 [data-theme=dark] .primary{background:#9db6f5!important;color:#0d1a3f;box-shadow:6px 6px 0 rgba(255,255,255,.18)!important}
 .view{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .item .fav{border-color:transparent}
+/* העיגולים נשארים עגולים, רק הכפתורים חדים */
+.moon,.moon.big,.month i{border-radius:50%!important}
