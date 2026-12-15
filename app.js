@@ -216,6 +216,7 @@
         list.append(row(m, function () { detail(m); }, cat === 'fav' ? function () { fill('fav'); } : null));
       });
       note.textContent = cat === 'fav' && !shown.length ? T('עוד אין מועדפים. לחצו על הלב ליד מדיטציה כדי לשמור אותה כאן.')
+        : cat === 'somatic' ? T('תרגולים עדינים שמתחילים מהגוף. הם לא תחליף לטיפול. אם משהו מציף, אפשר לעצור בכל רגע, לפקוח עיניים ולהסתכל בחדר.')
         : '';
     }
     view.append(
@@ -254,12 +255,12 @@
       }
       if (voice && !voice.auto && !voice.google && !voice.built) voice = list.filter(function (r) { return r.id === voice.id; })[0] || null;
       if (!voice && list.length) voice = list[0];
-      if (!voice && !picked && window.LANG !== 'en') voice = BUILT;
+      if (!voice && !picked && window.LANG !== 'en' && !m.novoice) voice = BUILT;
       if (!voice && !picked && canSpeak) voice = AUTO;
       list.forEach(function (r) {
         option(r, T('בקולו של ') + r.reader, (r.where === 'cloud' ? T('משותף לכולם') : T('שמור במכשיר הזה')) + ' · ' + new Date(r.created).toLocaleDateString(LOC));
       });
-      if (window.LANG !== 'en') option(BUILT, T('קול מובנה'), T('קול עצבי שנשמע אנושי, בלי הגדרות'));
+      if (window.LANG !== 'en' && !m.novoice) option(BUILT, T('קול מובנה'), T('קול עצבי שנשמע אנושי, בלי הגדרות'));
       if (canSpeak) {
         option(AUTO, T('קריינות אוטומטית'), T('הקול הכי טבעי שיש במכשיר הזה'));
         if (voice === AUTO) {
@@ -328,7 +329,7 @@
     ]);
     cleanup = function () { closed = true; };
     refresh();
-    if (window.LANG !== 'en') m.lines.forEach(function (l, i) { fetch('voice/he/' + m.id + '/' + i + '.mp3').catch(function () {}); });
+    if (window.LANG !== 'en' && !m.novoice) m.lines.forEach(function (l, i) { fetch('voice/he/' + m.id + '/' + i + '.mp3').catch(function () {}); });
   }
 
   /* ---------- נגן ---------- */
