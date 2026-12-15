@@ -277,3 +277,5 @@ html[dir=ltr] body{letter-spacing:0}
 html[dir=ltr] .hero .orb{inset-inline-start:auto;inset-inline-end:-70px}
 html[dir=ltr] .hero h1{font-size:4.4rem;max-width:7ch;line-height:.95}
 .page-head{padding-top:46px}
+.tts-box{padding:10px 0 4px;display:grid;gap:8px}
+.tts-select{width:100%;padding:12px;border:1.5px solid rgba(15,37,87,.35);background:rgba(255,255,255,.8);color:var(--ink);font:inherit;border-radius:0}

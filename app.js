@@ -115,6 +115,37 @@
     } });
     return b;
   }
+  /* ---------- קריינות אוטומטית (קול הדפדפן הכי טבעי שיש) ---------- */
+  var AUTO = { id: '__auto', auto: true, reader: T('קריינות אוטומטית') };
+  var canSpeak = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  function ttsVoices() {
+    if (!canSpeak) return [];
+    var pre = window.LANG === 'en' ? 'en' : 'he';
+    var all = speechSynthesis.getVoices().filter(function (v) { var l = (v.lang || '').toLowerCase().replace('_', '-'); return l.indexOf(pre) === 0 || (pre === 'he' && l.indexOf('iw') === 0); });
+    function score(v) {
+      var s = 0, n = v.name || '';
+      if (/natural|neural|online|premium|enhanced|wavenet|studio|siri/i.test(n)) s += 10;
+      if (/google/i.test(n)) s += 6;
+      if (v.localService === false) s += 3;
+      if (/compact|espeak|novelty|bad news|bells|whisper|zarvox|trinoids/i.test(n)) s -= 20;
+      if (pre === 'en' && /en-(us|gb)/i.test(v.lang)) s += 1;
+      return s;
+    }
+    return all.sort(function (x, y) { return score(y) - score(x); });
+  }
+  function ttsPick() {
+    var l = ttsVoices(), want = prefs.ttsVoice;
+    return l.filter(function (v) { return v.name === want; })[0] || l[0] || null;
+  }
+  function ttsSay(text, onend) {
+    if (!canSpeak) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text), v = ttsPick();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = window.LANG === 'en' ? 'en-US' : 'he-IL';
+    u.rate = .85; u.pitch = 1; u.volume = 1;
+    if (onend) u.onend = onend;
+    speechSynthesis.speak(u);
+  }
   function row(m, onClick, after) {
     return h('li', { class: 'item' }, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
       h('span', { class: 'row-min' }, h('b', {}, String(m.min)), h('i', {}, T('דק׳'))),
@@ -149,18 +180,19 @@
 
   /* ---------- פרטי מדיטציה ---------- */
   function detail(m) {
-    var minutes = m.min, voice = null;
+    var minutes = m.min, voice = null, picked = false;
     var voices = h('div', { class: 'voices' }, h('p', { class: 'muted' }, T('טוען הקלטות…')));
     var startBtn = h('button', { type: 'button', class: 'primary', onclick: function () { start(); } }, T('להתחיל'));
     var status = h('p', { class: 'muted', role: 'status' });
     var closed = false;
 
+    var lastList = [];
     function renderVoices(list) {
-      voices.innerHTML = '';
+      lastList = list; voices.innerHTML = '';
       function option(rec, title, meta) {
         var b = h('button', { type: 'button', class: 'voice', 'aria-pressed': String(voice === rec), onclick: function () {
-          voice = rec; [].forEach.call(voices.querySelectorAll('.voice'), function (x) { x.setAttribute('aria-pressed', 'false'); });
-          b.setAttribute('aria-pressed', 'true');
+          voice = rec; picked = true; [].forEach.call(voices.querySelectorAll('.voice'), function (x) { x.setAttribute('aria-pressed', 'false'); });
+          b.setAttribute('aria-pressed', 'true'); renderVoices(lastList);
         } }, h('strong', {}, title), h('small', {}, meta));
         var line = h('div', { class: 'voice-line' }, b);
         if (rec && rec.mine) line.append(h('button', { type: 'button', class: 'del', onclick: function () {
@@ -168,26 +200,42 @@
         } }, T('מחיקה')));
         voices.append(line);
       }
-      if (voice) voice = list.filter(function (r) { return r.id === voice.id; })[0] || null;
+      if (voice && !voice.auto) voice = list.filter(function (r) { return r.id === voice.id; })[0] || null;
       if (!voice && list.length) voice = list[0];
+      if (!voice && !picked && canSpeak) voice = AUTO;
       list.forEach(function (r) {
         option(r, T('בקולו של ') + r.reader, (r.where === 'cloud' ? T('משותף לכולם') : T('שמור במכשיר הזה')) + ' · ' + new Date(r.created).toLocaleDateString(LOC));
       });
+      if (canSpeak) {
+        option(AUTO, T('קריינות אוטומטית'), T('הקול הכי טבעי שיש במכשיר הזה'));
+        if (voice === AUTO) {
+          var vs = ttsVoices();
+          if (vs.length) {
+            var sel = h('select', { class: 'tts-select', 'aria-label': T('בחירת קול') }, vs.map(function (v) { return h('option', { value: v.name }, v.name + ' (' + v.lang + ')'); }));
+            sel.value = (ttsPick() || {}).name;
+            sel.addEventListener('change', function () { setPref('ttsVoice', sel.value); ttsSay(m.lines[0][0]); });
+            voices.append(h('div', { class: 'tts-box' }, sel,
+              h('button', { type: 'button', class: 'link', onclick: function () { ttsSay(m.lines[0][0]); } }, T('לשמוע דוגמה')),
+              h('p', { class: 'muted' }, T('באייפון אפשר להוריד קול משופר: הגדרות, נגישות, תוכן מדובר, קולות. בכרום ובאדג׳ קולות המקוון של גוגל ושל מיקרוסופט נשמעים אנושיים יותר.'))));
+          } else voices.append(h('p', { class: 'muted' }, T('לא נמצא קול בעברית במכשיר הזה. אפשר להקליט בקולכם, או לפתוח את האתר בכרום או באדג׳.')));
+        }
+      }
       option(null, T('בלי קול'), T('הטקסט מופיע על המסך, שורה אחר שורה'));
     }
     function refresh() { Store.list(rid(m)).then(function (l) { if (!closed) renderVoices(l); }); }
 
     function start() {
       Sound.reset(); var ctx = Sound.get();   /* בתוך הלחיצה, כדי שהדפדפן ירשה צליל */
-      startBtn.disabled = true; status.textContent = voice ? T('מביא את ההקלטה…') : '';
-      var load = voice
+      if (voice && voice.auto && canSpeak) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
+      startBtn.disabled = true; status.textContent = voice && !voice.auto ? T('מביא את ההקלטה…') : '';
+      var load = voice && !voice.auto
         ? Store.load(voice).then(function (blobs) {
             return Promise.all(blobs.map(function (b) {
               return b.arrayBuffer().then(function (a) { return new Promise(function (ok, no) { ctx.decodeAudioData(a, ok, no); }); });
             }));
           })
         : Promise.resolve(null);
-      load.then(function (buffers) { if (!closed) player(m, minutes * 60, buffers, voice && voice.reader); },
+      load.then(function (buffers) { if (!closed) player(m, minutes * 60, buffers, voice && !voice.auto && voice.reader, !!(voice && voice.auto)); },
         function () { startBtn.disabled = false; status.textContent = T('לא הצלחתי לנגן את ההקלטה הזו בדפדפן הזה. בחרו קול אחר או "בלי קול".'); });
     }
 
@@ -214,9 +262,9 @@
 
   /* ---------- נגן ---------- */
   /* פורסים את השורות על פני הזמן שנבחר: זמן הדיבור קבוע, והשקט מתחלק לפי המשקלים */
-  function plan(m, total, buffers) {
+  function plan(m, total, buffers, tts) {
     var lead = 5;
-    var speak = m.lines.map(function (l, i) { return buffers ? buffers[i].duration : Math.max(4, l[0].length / (window.LANG === 'en' ? 14 : 11)); });
+    var speak = m.lines.map(function (l, i) { return buffers ? buffers[i].duration : Math.max(4, l[0].length / ((window.LANG === 'en' ? 14 : 11) * (tts ? .8 : 1))); });
     var weight = m.lines.reduce(function (s, l, i) { return s + (i < m.lines.length - 1 ? l[1] : 0); }, 0);
     var free = total - lead - speak.reduce(function (a, b) { return a + b; }, 0) - 3;
     var at = lead, cues = m.lines.map(function (l, i) {
@@ -233,9 +281,9 @@
   }
 
   /* m = null עבור שעון מדיטציה */
-  function player(m, seconds, buffers, reader) {
+  function player(m, seconds, buffers, reader, tts) {
     var ctx = Sound.get();
-    var p = m ? plan(m, seconds, buffers) : { cues: [], total: seconds };
+    var p = m ? plan(m, seconds, buffers, tts) : { cues: [], total: seconds };
     var t0 = ctx.currentTime + .15, total = p.total;
     var amb = Sound.ambient(prefs.ambient, prefs.volume);
     Sound.bell(prefs.bell, t0, 'start');
@@ -252,7 +300,7 @@
     var ring = h('div', { class: 'ring', html: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><circle class="done" cx="50" cy="50" r="47" transform="rotate(-90 50 50)" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg>' });
     ring.append(halo);
     var toggle = h('button', { type: 'button', class: 'primary', onclick: function () {
-      if (ctx.state === 'running') ctx.suspend().then(sync); else ctx.resume().then(sync);
+      if (ctx.state === 'running') { if (tts && canSpeak) speechSynthesis.pause(); ctx.suspend().then(sync); } else { if (tts && canSpeak) speechSynthesis.resume(); ctx.resume().then(sync); }
     } }, T('להשהות'));
     function sync() { toggle.textContent = ctx.state === 'running' ? T('להשהות') : T('להמשיך'); layer.classList.toggle('paused', ctx.state !== 'running'); }
     ctx.onstatechange = sync;
@@ -284,12 +332,12 @@
       halo.style.setProperty('--breath', (.5 - Math.cos(Math.PI * scale) / 2).toFixed(3));
       var i = -1; p.cues.forEach(function (c, k) { if (el >= c.at) i = k; });
       if (i !== shown && i >= 0) {
-        shown = i; line.classList.remove('in'); void line.offsetWidth; line.textContent = p.cues[i].text; line.classList.add('in');
+        shown = i; if (tts) ttsSay(p.cues[i].text); line.classList.remove('in'); void line.offsetWidth; line.textContent = p.cues[i].text; line.classList.add('in');
       }
     }, 100);
 
     function finish() {
-      finished = true; clearInterval(timer);
+      finished = true; clearInterval(timer); if (tts && canSpeak) setTimeout(function () { speechSynthesis.cancel(); }, 6000);
       var log = read('kd.log', []); log.push({ t: Date.now(), min: Math.round(total / 60), id: m ? m.id : 'timer' }); write('kd.log', log.slice(-1000));
       if (amb) amb.volume(0);
       time.textContent = '0:00'; phase.textContent = ''; line.textContent = T('סיימתם. הישארו עוד רגע עם השקט לפני שאתם קמים.'); line.classList.add('in');
@@ -299,7 +347,7 @@
     }
 
     cleanup = function () {
-      clearInterval(timer); ctx.onstatechange = null; if (amb) amb.stop(); Sound.reset();
+      clearInterval(timer); if (canSpeak) speechSynthesis.cancel(); ctx.onstatechange = null; if (amb) amb.stop(); Sound.reset();
       document.removeEventListener('visibilitychange', vis); if (lock) lock.release().catch(function () {});
     };
   }

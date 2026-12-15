@@ -38,6 +38,9 @@
     'ימי תרגול בארבעת השבועות האחרונים': 'Practice days in the last four weeks', 'יומן': 'Journal', 'כל נקודת אור היא יום שבו עצרתם.': 'Each point of light is a day you paused.',
     'אחרי המדיטציה הראשונה תידלק כאן נקודת אור.': 'After your first meditation, a point of light will appear here.', 'ימים ברצף': 'Day streak', 'דקות בסך הכול': 'Total minutes', 'ישיבות': 'Sessions',
     'היומן נשמר רק במכשיר הזה.': 'The journal is kept only on this device.',
+    'קריינות אוטומטית': 'Automatic narration', 'הקול הכי טבעי שיש במכשיר הזה': 'The most natural voice available on this device', 'בחירת קול': 'Choose a voice', 'לשמוע דוגמה': 'Hear a sample',
+    'באייפון אפשר להוריד קול משופר: הגדרות, נגישות, תוכן מדובר, קולות. בכרום ובאדג׳ קולות המקוון של גוגל ושל מיקרוסופט נשמעים אנושיים יותר.': 'On iPhone you can download an Enhanced voice: Settings, Accessibility, Spoken Content, Voices. In Chrome and Edge, the online Google and Microsoft voices sound the most human.',
+    'לא נמצא קול בעברית במכשיר הזה. אפשר להקליט בקולכם, או לפתוח את האתר בכרום או באדג׳.': 'No voice was found for this language on this device. You can record your own voice, or open the site in Chrome or Edge.',
     /* audio.js */
     'קערה טיבטית': 'Singing bowl', 'פעמון מקדש': 'Temple bell', 'פעמוני רוח': 'Wind chimes', 'מפל': 'Waterfall', "ג'ונגל": 'Jungle', 'גשם': 'Rain', 'גלים': 'Waves', 'נחל': 'Stream',
     'רוח': 'Wind', 'מדורה': 'Campfire', 'לילה': 'Night', 'ציפורים': 'Birds', 'בורדון': 'Drone', 'שקט': 'Silence',
