@@ -284,3 +284,37 @@ h3{font-weight:600}.chips button{font-weight:500}.tabs button{font-weight:500;fo
 .hero h1{margin-top:62px;font-size:3.3rem;line-height:1.05;max-width:7ch;letter-spacing:-.01em}
 .hero p:last-child{margin-top:44px;max-width:none}
 .arch .done{stroke-linecap:butt}
+
+/* ===== גרסה רכה ונעימה: בלי כוכבים, צבעים עדינים, צללים רכים ===== */
+#stars{display:none!important}
+:root{--bg:#fbf6ee;--ink:#27365c;--mist:#51618a;--accent:#3f63c4;--glass:rgba(255,255,255,.7);--edge:rgba(255,255,255,.95);--line:rgba(39,54,92,.12);--shadow:0 10px 30px rgba(63,99,196,.10);--p-sky:#fde8cc;--p-sun:#f59a7e;--p-h1:#7ea6ee;--p-h2:#4d6fc4;--p-sea:#2d4a9e;--p-wave:#fde8cc;--p-edge:#27365c}
+[data-theme=dark]{--ink:#eef2fb;--mist:#b3c0e0;--accent:#9db6f5;--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.16);--line:rgba(255,255,255,.14);--p-sky:#27407f;--p-sun:#f6b98a;--p-h1:#3a5db3;--p-h2:#23408f;--p-sea:#14296b;--p-wave:#f6d3a6;--p-edge:#dbe4fb}
+.sky{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .15 0 0 0 0 .3 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(#fdf3e4 0%,#fbeee2 45%,#e6f0f0 100%)}
+[data-theme=dark] .sky{background:linear-gradient(#0d1a3f,#13244f 60%,#1b2f5c)}
+h1{font-size:2.4rem;font-weight:600}h2{font-size:2rem;font-weight:600}
+.brand{font-weight:600;color:var(--ink)}
+.row-text strong,.row-min b{font-weight:600}
+.hills path:nth-child(1){fill:#a9c9ee!important;opacity:.35!important}.hills path:nth-child(2){fill:#f8cfa6!important;opacity:.4!important}.hills path:nth-child(3){fill:#f3b3a0!important;opacity:.35!important}
+[data-theme=dark] .hills path:nth-child(1){fill:#3a5db3!important;opacity:.25!important}[data-theme=dark] .hills path:nth-child(2){fill:#f6b98a!important;opacity:.12!important}[data-theme=dark] .hills path:nth-child(3){fill:#e8907a!important;opacity:.12!important}
+/* הירו: ממורכז ורגוע */
+.hero{text-align:center;min-height:0;margin-bottom:24px}
+.hero .scape{position:static;display:block;width:132px;height:172px;margin:14px auto 8px;filter:drop-shadow(0 14px 18px rgba(39,54,92,.16))}
+.hero h1{margin:6px 0 0;max-width:none;font-size:2.5rem}
+.hero p:last-child{margin-top:12px;text-align:center}
+.hero .brand{justify-content:center}
+.scape .a-sun{animation:rise 12s ease-in-out infinite alternate}
+.arch .a-edge{opacity:.25}
+/* אריחים רכים */
+.tile{border-radius:18px;background:hsl(var(--hue) 70% 90%);color:hsl(var(--hue) 55% 38%);box-shadow:none}
+.tile.big{border-radius:24px;box-shadow:none}
+[data-theme=dark] .tile{background:hsl(var(--hue) 40% 24%);color:hsl(var(--hue) 80% 80%)}
+/* כפתורים וצ'יפים */
+.primary{background:linear-gradient(100deg,#4468c9,#5f86e0)!important;box-shadow:0 10px 24px rgba(63,99,196,.28)!important;font-weight:500}
+.chips button{background:rgba(255,255,255,.75);border-color:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(39,54,92,.05)}
+.chips button[aria-pressed=true]{background:#3f63c4;border-color:#3f63c4;color:#fff}
+.tabs button[aria-current]{background:#3f63c4;color:#fff}
+.row{border-color:var(--line)}
+.player .arch .a-edge{opacity:.4}
+[data-theme=dark] .chips button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#eef2fb;box-shadow:none}
+[data-theme=dark] .chips button[aria-pressed=true]{background:#9db6f5;border-color:#9db6f5;color:#0d1a3f}
+[data-theme=dark] .tabs button[aria-current]{background:#9db6f5;color:#0d1a3f}
