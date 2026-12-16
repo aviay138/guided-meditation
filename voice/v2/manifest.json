@@ -15,7 +15,9 @@
   "grounding": "grounding.mp3",
   "box": "box.mp3",
   "478": "478.mp3",
-  "breathcount": "breathcount.mp3"
+  "breathcount": "breathcount.mp3",
+  "som-orient": "som-orient.mp3",
+  "som-feet": "som-feet.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -33,7 +35,9 @@
   "grounding": "grounding.mp3",
   "box": "box.mp3",
   "478": "478.mp3",
-  "breathcount": "breathcount.mp3"
+  "breathcount": "breathcount.mp3",
+  "som-orient": "som-orient.mp3",
+  "som-feet": "som-feet.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",
@@ -51,7 +55,9 @@
   "grounding": "grounding.mp3",
   "box": "box.mp3",
   "478": "478.mp3",
-  "breathcount": "breathcount.mp3"
+  "breathcount": "breathcount.mp3",
+  "som-orient": "som-orient.mp3",
+  "som-feet": "som-feet.mp3"
  },
  "en-m": {
   "breathing": "32-breathing.mp3",
@@ -69,6 +75,8 @@
   "grounding": "grounding.mp3",
   "box": "box.mp3",
   "478": "478.mp3",
-  "breathcount": "breathcount.mp3"
+  "breathcount": "breathcount.mp3",
+  "som-orient": "som-orient.mp3",
+  "som-feet": "som-feet.mp3"
  }
 }
