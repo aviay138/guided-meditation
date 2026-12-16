@@ -19,7 +19,10 @@
   "som-orient": "som-orient.mp3",
   "som-feet": "som-feet.mp3",
   "som-hug": "som-hug.mp3",
-  "som-shake": "som-shake.mp3"
+  "som-shake": "som-shake.mp3",
+  "som-hum": "som-hum.mp3",
+  "som-pend": "som-pend.mp3",
+  "som-sense": "som-sense.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -41,7 +44,10 @@
   "som-orient": "som-orient.mp3",
   "som-feet": "som-feet.mp3",
   "som-hug": "som-hug.mp3",
-  "som-shake": "som-shake.mp3"
+  "som-shake": "som-shake.mp3",
+  "som-hum": "som-hum.mp3",
+  "som-pend": "som-pend.mp3",
+  "som-sense": "som-sense.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",
@@ -63,7 +69,10 @@
   "som-orient": "som-orient.mp3",
   "som-feet": "som-feet.mp3",
   "som-hug": "som-hug.mp3",
-  "som-shake": "som-shake.mp3"
+  "som-shake": "som-shake.mp3",
+  "som-hum": "som-hum.mp3",
+  "som-pend": "som-pend.mp3",
+  "som-sense": "som-sense.mp3"
  },
  "en-m": {
   "breathing": "32-breathing.mp3",
@@ -85,6 +94,9 @@
   "som-orient": "som-orient.mp3",
   "som-feet": "som-feet.mp3",
   "som-hug": "som-hug.mp3",
-  "som-shake": "som-shake.mp3"
+  "som-shake": "som-shake.mp3",
+  "som-hum": "som-hum.mp3",
+  "som-pend": "som-pend.mp3",
+  "som-sense": "som-sense.mp3"
  }
 }
