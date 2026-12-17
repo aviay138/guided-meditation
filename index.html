@@ -16,6 +16,19 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <script>try{var p=JSON.parse(localStorage.getItem('kd.prefs'))||{};document.documentElement.dataset.theme=p.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
+<script>
+(function () {
+  // Count only loads of the public website. Never count the native app or an in-app action.
+  if (location.origin !== 'https://aviay138.github.io' ||
+      !/^\/guided-meditation(?:\/index\.html|\/)?$/.test(location.pathname) ||
+      window.top !== window || document.prerendering ||
+      navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  fetch('https://merhav-meditation.goatcounter.com/count?p=%2Fguided-meditation%2F&t=Merhav', {
+    mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+    cache: 'no-store', redirect: 'error', keepalive: true
+  }).catch(function () {});
+})();
+</script>
 </head>
 <body>
 <div class="sky" aria-hidden="true">
