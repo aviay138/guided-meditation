@@ -536,3 +536,12 @@ html body .layer.player .phase{color:#ecd08e}
 html body .layer.player .line,html body .layer.player h2,html body .layer.player header small,html body .layer.player .time{color:#f5efdc}
 html body .layer.player header small,html body .layer.player .time{color:#c3d4cb}
 html body .layer.player .close{background:rgba(255,245,220,.14);border-color:rgba(255,245,220,.5);color:#f5efdc}
+
+/* Daily reminder setup (web timer only) */
+.web-reminder{margin:18px 0 14px;border-block:1px solid var(--line)}
+.web-reminder>summary{padding:12px 0;min-height:44px;color:var(--ink);font-weight:600}
+.web-reminder>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.web-reminder p{margin:8px 0 12px;line-height:1.55;font-size:.93rem}
+.web-reminder .range{flex-wrap:wrap}
+.web-reminder-how{display:grid;gap:4px}
+@media(min-width:620px){.web-reminder-how{grid-template-columns:1fr 1fr;gap:20px}}

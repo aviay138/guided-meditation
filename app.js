@@ -489,6 +489,27 @@
       h('label', { class: 'range' }, T('שעת התזכורת'), time), msg);
   }
 
+  function webReminderBlock() {
+    var summary = h('summary', {}, T('תזכורת יומית'));
+    var time = h('input', { type: 'time', class: 'time-input', dir: 'ltr', value: prefs.webReminderTime || '' });
+    var when = h('bdi', { 'aria-live': 'polite' });
+    var hint = h('p', { class: 'muted' }, when);
+    function updateTime() {
+      when.textContent = time.value ? T('השעה שבחרתם: ') + time.value : '';
+      hint.hidden = !time.value;
+    }
+    time.addEventListener('input', function () { setPref('webReminderTime', time.value); updateTime(); });
+    updateTime();
+    return h('details', { class: 'reminder web-reminder' }, summary,
+      h('p', {}, T('רגע קטן של שקט. כמה דקות לעצמך?')),
+      h('label', { class: 'range' }, T('שעת התזכורת'), time), hint,
+      h('p', {}, T('בחרו שעה והגדירו אותה גם בטלפון. אחרי השמירה, הטלפון יזכיר לכם גם כשהאתר סגור.')),
+      h('div', { class: 'web-reminder-how' },
+        h('p', {}, h('strong', {}, T('אייפון / אייפד')), h('br'), T('פתחו את ״תזכורות״, הוסיפו תזכורת למדיטציה, בחרו תאריך ושעה והגדירו חזרה בכל יום.')),
+        h('p', {}, h('strong', {}, 'Android'), h('br'), T('ביומן Google צרו אירוע למדיטציה בשעה שבחרתם. בחרו חזרה בכל יום, הוסיפו התראה בזמן האירוע ושמרו.'))),
+      h('p', { class: 'muted' }, T('כדי לשנות או לבטל את התזכורת, חזרו לאפליקציה שבה שמרתם אותה. אם לא מתקבלת התראה, בדקו שההתראות שלה מופעלות.')));
+  }
+
   function timerScreen() {
     var out = h('output', {}, mins(prefs.minutes));
     var dial = h('input', { type: 'range', min: '1', max: '60', value: prefs.minutes, 'aria-label': T('משך בדקות'), oninput: function (e) {
@@ -500,7 +521,7 @@
       h('h3', {}, T('פעמון ביניים')),
       chips([[0, T('בלי')], [1, T('כל דקה')], [3, T('כל 3 דקות')], [5, T('כל 5 דקות')], [10, T('כל 10 דקות')]], prefs.interval, function (v) { setPref('interval', v); }, T('פעמון ביניים')),
       h('div', {}, soundControls()),
-      reminderBlock(),
+      Native.ok ? reminderBlock() : webReminderBlock(),
       h('button', { type: 'button', class: 'primary', onclick: function () { Sound.reset(); Sound.get(); player(null, prefs.minutes * 60); } }, T('להתחיל לשבת')),
       h('p', { class: 'note' }, T('השאירו את המסך דולק. נעילה של הטלפון עלולה להשתיק את הפעמון.')));
   }
