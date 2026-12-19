@@ -94,7 +94,31 @@
     /* index.html */
     'בית': 'Home', 'שעון': 'Timer', 'הקלטה': 'Record', 'ניווט': 'Navigation', 'מעבר בין מצב בהיר לכהה': 'Switch between light and dark',
     'מרחב · מדיטציות מודרכות': 'Merhav · Guided meditations', 'מקום שקט להאט בו: מדיטציות מודרכות בעברית, הקלטה בקול שלכם, שעון ופעמון.': 'A quiet place to slow down: guided meditations, record your own voice, a timer and a bell.',
-    'מקום שקט להאט בו.': 'A quiet place to slow down.'
+    'מקום שקט להאט בו.': 'A quiet place to slow down.',
+    'הנדפן': 'Handpan',
+    'הכול': 'All',
+    'קצרות · עד 10 דק׳': 'Short · up to 10 min',
+    'ארוכות · 12 דק׳ ומעלה': 'Long · 12 min and more',
+    'אורך': 'Length',
+    'ככל שהזמן ארוך יותר, יש בו יותר הקראה.': 'The longer you choose, the more guidance it includes.',
+    'מכין את המדיטציה…': 'Preparing your meditation…',
+    'אפשר לנעול את הטלפון או לעבור לאפליקציה אחרת. המדיטציה והפעמונים ממשיכים להתנגן.': 'You can lock your phone or switch to another app. The meditation and bells keep playing.',
+    'כתבו לי': 'Write to me',
+    'תודה': 'Thank you',
+    'מה אהבתי': 'What I liked',
+    'מה פחות אהבתי': 'What I liked less',
+    'מה חסר לי': 'What is missing',
+    'אחר': 'Other',
+    'ההודעה שלכם': 'Your message',
+    'שם (לא חובה)': 'Name (optional)',
+    'כתבו כמה מילים קודם.': 'Write a few words first.',
+    'תודה, רעיון, מה אהבתם ומה פחות. ההודעה נשלחת אליי בוואטסאפ.': 'A thank you, an idea, what you liked and what you did not. The message is sent to me on WhatsApp.',
+    'סוג ההודעה': 'Message type',
+    'לשלוח בוואטסאפ': 'Send on WhatsApp',
+    'פותח את וואטסאפ. שם לוחצים על שליחה.': 'Opening WhatsApp. Tap send there.',
+    'להעתיק את ההודעה': 'Copy the message',
+    'ההודעה הועתקה.': 'Message copied.',
+    'לא הצלחתי להעתיק.': 'Could not copy.'
   };
   window.LANG = lang;
   window.T = function (s) { return lang === 'en' && EN[s] !== undefined ? EN[s] : s; };
