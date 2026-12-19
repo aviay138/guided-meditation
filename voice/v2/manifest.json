@@ -48,7 +48,10 @@
   "long-sit": "long-sit.mp3",
   "scan-kind": "scan-kind.mp3",
   "sounds": "sounds.mp3",
-  "transit": "transit.mp3"
+  "transit": "transit.mp3",
+  "intro": "intro.mp3",
+  "long-release": "long-release.mp3",
+  "long-som": "long-som.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -99,7 +102,10 @@
   "long-sit": "long-sit.mp3",
   "scan-kind": "scan-kind.mp3",
   "sounds": "sounds.mp3",
-  "transit": "transit.mp3"
+  "transit": "transit.mp3",
+  "intro": "intro.mp3",
+  "long-release": "long-release.mp3",
+  "long-som": "long-som.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",
