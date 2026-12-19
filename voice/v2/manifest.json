@@ -30,7 +30,14 @@
   "lunch": "lunch.mp3",
   "open": "open.mp3",
   "talk": "talk.mp3",
-  "work": "work.mp3"
+  "work": "work.mp3",
+  "between": "between.mp3",
+  "cloud": "cloud.mp3",
+  "countdown": "countdown.mp3",
+  "decision": "decision.mp3",
+  "release": "release.mp3",
+  "space": "space.mp3",
+  "steady": "steady.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -63,7 +70,14 @@
   "lunch": "lunch.mp3",
   "open": "open.mp3",
   "talk": "talk.mp3",
-  "work": "work.mp3"
+  "work": "work.mp3",
+  "between": "between.mp3",
+  "cloud": "cloud.mp3",
+  "countdown": "countdown.mp3",
+  "decision": "decision.mp3",
+  "release": "release.mp3",
+  "space": "space.mp3",
+  "steady": "steady.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",
