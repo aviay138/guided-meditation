@@ -646,3 +646,25 @@ html body .dict-head{margin-bottom:1px!important}
 html body .dict-head b{font-size:1.05rem!important}
 html body .dict-head i{font-size:.8rem!important}
 html body .brand{font-size:1.6rem!important;letter-spacing:0!important;font-weight:400!important;line-height:1.5}
+/* גודל כתב מתון יותר */
+html{font-size:14.5px}
+html body{font-size:15.5px;line-height:1.75}
+html body h1{font-size:2.5rem}
+html body .hero h1{font-size:2.7rem}
+html body h2{font-size:1.8rem}
+html body .brand{font-size:1.4rem!important}
+html body .chips button{font-size:.92rem;padding:7px 14px}
+html body .primary{font-size:1rem;padding:12px 26px}
+html body .row-text b,html body .row b{font-size:1.25rem}
+html body .dial output{font-size:3.4rem}
+/* עוד קצת יותר קטן ורגוע */
+html{font-size:13px}
+html body{font-size:14.5px;line-height:1.75}
+html body h1{font-size:2.1rem;letter-spacing:.03em}
+html body .hero h1{font-size:2.3rem}
+html body h2{font-size:1.55rem}
+html body .brand{font-size:1.25rem!important}
+html body .row-text b,html body .row b{font-size:1.12rem;font-weight:400}
+html body .dial output{font-size:2.8rem}
+html body .chips button{font-size:.9rem}
+html body .dict{font-size:.98rem!important}html body .dict-head b{font-size:1.25rem!important}html body .dict-head i{font-size:.9rem!important}
