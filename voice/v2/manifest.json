@@ -21,7 +21,9 @@
   "shoulders": "shoulders.mp3",
   "pmr": "pmr.mp3",
   "closeday": "closeday.mp3",
-  "stars": "stars.mp3"
+  "stars": "stars.mp3",
+  "anger": "anger.mp3",
+  "anxiety": "anxiety.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -45,7 +47,9 @@
   "shoulders": "shoulders.mp3",
   "pmr": "pmr.mp3",
   "closeday": "closeday.mp3",
-  "stars": "stars.mp3"
+  "stars": "stars.mp3",
+  "anger": "anger.mp3",
+  "anxiety": "anxiety.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",

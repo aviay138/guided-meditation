@@ -30,6 +30,7 @@
 
   var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all', guide: 'all' }, read('kd.prefs', {}));
   if (!Array.isArray(prefs.ambient)) prefs.ambient = prefs.ambient && prefs.ambient !== 'none' ? [prefs.ambient] : [];
+  if (!prefs.hp1) { if (!prefs.ambient.length) prefs.ambient = ['handpan']; prefs.hp1 = 1; write('kd.prefs', prefs); }
   function setPref(k, v) { prefs[k] = v; write('kd.prefs', prefs); }
 
   function chips(options, current, onPick, label) {
