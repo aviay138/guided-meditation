@@ -557,3 +557,69 @@ html body .view textarea.write{width:100%;margin-top:14px;height:150px;min-heigh
 .dict p{margin:0}
 .dict-head b{font-family:var(--serif);font-size:1.15rem;color:var(--ink);font-weight:400}
 .dict-head i{font-style:italic}
+
+/* ===== עיצוב רגוע: נייר קרם, כתב דק ורחב, ירוק מרווה, צורות שטוחות ===== */
+html body{--bg:#f7f5f0;--ink:#33403a;--mist:#7a8079;--accent:#4f7466;--accent2:#7d9484;--rose:#8a9a8f;--paper:#fbfaf6;--glass:rgba(251,250,246,.9);--edge:rgba(51,64,58,.14);--line:rgba(51,64,58,.14);--soft:rgba(51,64,58,.28);--shadow:none;--serif:Heebo,sans-serif;--r:2px;background:#f7f5f0;color:var(--ink);font-weight:300;line-height:1.85}
+html body[data-theme=dark],html[data-theme=dark] body{--bg:#1c2623;--ink:#e9eae3;--mist:#9db0a6;--accent:#9ec4b3;--accent2:#8fb0a2;--paper:#232f2b;--glass:rgba(35,47,43,.92);--edge:rgba(233,234,227,.16);--line:rgba(233,234,227,.16);--soft:rgba(233,234,227,.3);background:#1c2623}
+html body::after{display:none!important}
+html body .sky{background:#f7f5f0!important}
+html[data-theme=dark] body .sky{background:#1c2623!important}
+html body .sky::before,html body .sky::after,html body .sky canvas,html body .hills{display:none!important}
+html body h1,html body h2,html body h3,html body .brand,html body .line,html body .script,html body .dial output,html body .stats dd,html body .phase{font-family:Heebo,sans-serif;font-weight:300;letter-spacing:.05em}
+html body h1{font-size:3.4rem;line-height:1.1;letter-spacing:.04em}
+html body h2{font-size:2.2rem}
+html body h3{font-size:.8rem;font-weight:400;letter-spacing:.16em;color:var(--mist);margin:34px 0 12px}
+html body .brand{font-size:1rem;letter-spacing:.34em;color:var(--ink)}
+html body .brand .logo svg,html body .logo svg{stroke:var(--accent)}
+html body .hero{min-height:0;margin-bottom:26px}
+html body .hero h1{margin-top:20px;font-size:3.6rem;max-width:none}
+html body .hero p:last-child{max-width:none}
+/* הכדור: עיגול שקט ושטוח */
+html body .hero .orb{position:relative!important;inset:auto!important;top:auto!important;width:132px!important;height:132px!important;margin:30px auto 0!important;display:block}
+html body .orb-core,html body .orb .orb-core{background:radial-gradient(circle at 50% 42%,#e4ece4,#c9dacf 70%)!important;box-shadow:none!important;border:1px solid rgba(79,116,102,.35)}
+html body .orb::before,html body .orb::after{border-color:rgba(79,116,102,.22)!important}
+html body .hero{text-align:center}
+/* כפתורים ושבבים: שטוחים, דקים, שקטים */
+html body .chips button,html body .primary,html body .ghost,html body .link,html body .row,html body .voice,html body .pair,html body .item,html body .note-card,html body .dict,html body .about,html body .reminder,html body .field,html body textarea,html body input[type=text],html body input[type=time],html body .name-input,html body .write{border-radius:2px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body .chips button{background:transparent;border:1px solid rgba(51,64,58,.3);color:var(--ink);font-weight:300;letter-spacing:.06em;padding:8px 16px}
+html body .chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:400}
+html body .primary{background:var(--accent)!important;color:#fff!important;font-weight:400;letter-spacing:.12em;border:1px solid var(--accent);padding:14px 30px}
+html body .ghost{background:transparent;border:1px solid rgba(51,64,58,.35);color:var(--ink);letter-spacing:.08em;font-weight:300}
+html body .row,html body .voice,html body .pair,html body .note-card,html body .about,html body .reminder{background:var(--paper);border:1px solid var(--line)}
+html body .row:hover{border-color:var(--accent)}
+html body .dict{background:transparent;border:0;border-inline-start:1px solid var(--accent);border-radius:0!important;padding:4px 18px;color:var(--mist)}
+html body .dict-head b{font-weight:300;font-size:1.3rem;letter-spacing:.06em;color:var(--ink)}
+html body .voice[aria-checked=true],html body .voice.on,html body .voice:has(input:checked){border-color:var(--accent)}
+html body textarea,html body input[type=text],html body input[type=time],html body .name-input{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+/* ניווט תחתון */
+html body .dock{background:linear-gradient(transparent,#f7f5f0 34%)}
+html[data-theme=dark] body .dock{background:linear-gradient(transparent,#1c2623 34%)}
+html body #tabs,html body .tabs{background:rgba(251,250,246,.96)!important;border:1px solid var(--line)!important;border-radius:2px!important;box-shadow:none!important;backdrop-filter:none!important}
+html[data-theme=dark] body #tabs,html[data-theme=dark] body .tabs{background:rgba(35,47,43,.96)!important}
+html body .tabs button{border-radius:2px!important;font-weight:300;letter-spacing:.06em}
+html body .tabs button[aria-current]{background:transparent!important;color:var(--accent)!important;box-shadow:inset 0 -2px 0 var(--accent)!important;font-weight:400}
+html body .theme,html body .lang,html body .close,html body .badge{background:transparent!important;border:1px solid var(--line)!important;border-radius:2px!important;box-shadow:none!important;backdrop-filter:none!important}
+/* מסך הפרטים והניגון */
+html body .layer{background:#f7f5f0!important}
+html[data-theme=dark] body .layer{background:#1c2623!important}
+html body .player{--ink:#eef0e9;--mist:#a9bdb3;--accent:#a9cdbd;background:#1d2824!important}
+html body .player .primary{background:transparent!important;color:#eef0e9!important;border:1px solid rgba(238,240,233,.55)}
+html body .range input,html body input[type=range]{accent-color:var(--accent)}
+html body .month i.lit{background:var(--accent);box-shadow:none}
+html body .stats dd{color:var(--accent);font-weight:300}
+html body .progress .now{box-shadow:none}
+html body .chips button[aria-pressed=true]{background:var(--accent)!important;background-image:none!important;box-shadow:none!important;text-shadow:none}
+html body .primary{background-image:none!important}
+html body .bubble,html body .moon,html body .orb-core{background-image:none!important}
+html body .bubble,html body .moon:not(.big){background:hsl(var(--hue) 24% 80%)!important;border:1px solid hsl(var(--hue) 22% 62%/.55);box-shadow:none!important}
+html body .moon.big{background:hsl(var(--hue) 24% 84%)!important;border:1px solid hsl(var(--hue) 22% 62%/.55);box-shadow:none!important}
+html body .brand{letter-spacing:.14em}
+html body .row{border:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important}
+html body .layer.player{--ink:#eef0e9;--mist:#a9bdb3;--accent:#a9cdbd;background:#1d2824!important;background-image:none!important}
+html body .layer.player .phase{color:#a9cdbd}
+html body .layer.player .line,html body .layer.player h2,html body .layer.player .time{color:#eef0e9}
+html body .layer.player header small{color:#a9bdb3}
+html body .layer.player .close{background:transparent!important;border:1px solid rgba(238,240,233,.4)!important;color:#eef0e9}
+html body .layer.player .primary{background:transparent!important;background-image:none!important;color:#eef0e9!important;border:1px solid rgba(238,240,233,.55)!important;box-shadow:none!important}
+html body .layer.player .progress .now{box-shadow:none!important;background:#a9cdbd}
+html body .layer.player .halo .orb-core,html body .layer.player .orb-core{background:radial-gradient(circle at 50% 42%,#38544a,#2a423a 70%)!important;box-shadow:none!important;border:1px solid rgba(169,205,189,.4)}

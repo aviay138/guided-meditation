@@ -93,7 +93,7 @@
     'רוח': 'Wind', 'מדורה': 'Campfire', 'לילה': 'Night', 'ציפורים': 'Birds', 'בורדון': 'Drone', 'שקט': 'Silence',
     /* index.html */
     'בית': 'Home', 'שעון': 'Timer', 'הקלטה': 'Record', 'ניווט': 'Navigation', 'מעבר בין מצב בהיר לכהה': 'Switch between light and dark',
-    'אין · מדיטציות מודרכות': 'Ayin · Guided meditations', 'מקום שקט להאט בו: מדיטציות מודרכות בעברית, הקלטה בקול שלכם, שעון ופעמון.': 'A quiet place to slow down: guided meditations, record your own voice, a timer and a bell.',
+    'אַיִן · מדיטציות מודרכות': 'Ayin · Guided meditations', 'מקום שקט להאט בו: מדיטציות מודרכות בעברית, הקלטה בקול שלכם, שעון ופעמון.': 'A quiet place to slow down: guided meditations, record your own voice, a timer and a bell.',
     'מקום שקט להאט בו.': 'A quiet place to slow down.',
     'הכול': 'All', 'הדרכה מלאה וארוכה': 'Full, long guidance', 'הדרכה קצרה ואוורירית': 'Short, airy guidance', 'סוג ההדרכה': 'Guidance type',
     'מה זה מדיטציה? הסבר קצר': 'What is meditation? A short guide',
