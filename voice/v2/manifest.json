@@ -41,7 +41,14 @@
   "hope": "hope.mp3",
   "compassion": "compassion.mp3",
   "listen": "listen.mp3",
-  "chore": "chore.mp3"
+  "chore": "chore.mp3",
+  "long-body": "long-body.mp3",
+  "long-inner": "long-inner.mp3",
+  "long-kind": "long-kind.mp3",
+  "long-sit": "long-sit.mp3",
+  "scan-kind": "scan-kind.mp3",
+  "sounds": "sounds.mp3",
+  "transit": "transit.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -85,7 +92,14 @@
   "hope": "hope.mp3",
   "compassion": "compassion.mp3",
   "listen": "listen.mp3",
-  "chore": "chore.mp3"
+  "chore": "chore.mp3",
+  "long-body": "long-body.mp3",
+  "long-inner": "long-inner.mp3",
+  "long-kind": "long-kind.mp3",
+  "long-sit": "long-sit.mp3",
+  "scan-kind": "scan-kind.mp3",
+  "sounds": "sounds.mp3",
+  "transit": "transit.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",

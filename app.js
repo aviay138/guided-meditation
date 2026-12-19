@@ -288,9 +288,10 @@
           h('span', { class: 'orb-core' })),
         h('h1', {}, g[0]),
         h('p', {}, T('מתאים לעכשיו: '), h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
+      explainer(),
       chips([['all', T('הכול')], ['full', T('הדרכה מלאה וארוכה')], ['light', T('הדרכה קצרה ואוורירית')]], prefs.guide, function (v) { setPref('guide', v); fill(prefs.cat); }, T('סוג ההדרכה')),
       chips([window.CATEGORIES[0], ['fav', T('מועדפים')]].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, T('סינון')),
-      list, note, explainer());
+      list, note);
     fill(prefs.cat);
   }
 
@@ -572,9 +573,30 @@
     }
     time.addEventListener('input', function () { setPref('webReminderTime', time.value); updateTime(); });
     updateTime();
-    return h('details', { class: 'reminder web-reminder' }, summary,
+    /* הוספה ליומן עם חזרה יומית והתראה: קובץ יומן (אייפון, מק, אאוטלוק) וקישור ליומן Google */
+    function when2() { var hm = (time.value || '20:30').split(':'), d = new Date(); return { y: d.getFullYear(), mo: d.getMonth() + 1, d: d.getDate(), h: +hm[0], mi: +hm[1] }; }
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function stamp(w, plus) { var t = w.h * 60 + w.mi + (plus || 0); return '' + w.y + pad(w.mo) + pad(w.d) + 'T' + pad(Math.floor(t / 60) % 24) + pad(t % 60) + '00'; }
+    var TITLE = T('מרחב') + ': ' + T('זמן למדיטציה'), LINK = 'https://aviay138.github.io/guided-meditation/';
+    function addIcs() {
+      var w = when2(), now = new Date(), z = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
+      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Merhav//Meditation//HE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:merhav-daily-meditation@aviay138.github.io', 'DTSTAMP:' + z,
+        'DTSTART:' + stamp(w), 'DTEND:' + stamp(w, 10), 'RRULE:FREQ=DAILY', 'SUMMARY:' + TITLE, 'DESCRIPTION:' + LINK,
+        'BEGIN:VALARM', 'TRIGGER:PT0S', 'ACTION:DISPLAY', 'DESCRIPTION:' + TITLE, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      var a = h('a', { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })), download: 'merhav-reminder.ics' });
+      document.body.append(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    }
+    function googleUrl() {
+      var w = when2();
+      return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(TITLE) + '&details=' + encodeURIComponent(LINK) +
+        '&dates=' + stamp(w) + '/' + stamp(w, 10) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY');
+    }
+    return h('details', { class: 'reminder web-reminder', open: true }, summary,
       h('p', {}, T('רגע קטן של שקט. כמה דקות לעצמך?')),
       h('label', { class: 'range' }, T('שעת התזכורת'), time), hint,
+      h('button', { type: 'button', class: 'primary', onclick: addIcs }, T('להוסיף ליומן (אייפון, מק, אאוטלוק)')),
+      h('button', { type: 'button', class: 'ghost', onclick: function () { window.open(googleUrl(), '_blank', 'noopener'); } }, T('להוסיף ליומן Google')),
+      h('p', { class: 'muted' }, T('האירוע חוזר בכל יום ומקפיץ התראה בשעה שבחרתם.')),
       h('p', {}, T('בחרו שעה והגדירו אותה גם בטלפון. אחרי השמירה, הטלפון יזכיר לכם גם כשהאתר סגור.')),
       h('div', { class: 'web-reminder-how' },
         h('p', {}, h('strong', {}, T('אייפון / אייפד')), h('br'), T('פתחו את ״תזכורות״, הוסיפו תזכורת למדיטציה, בחרו תאריך ושעה והגדירו חזרה בכל יום.')),
