@@ -1,6 +1,6 @@
 {
   "appId": "com.aviay.merhav",
-  "appName": "אין",
+  "appName": "אַיִן",
   "webDir": "www",
   "ios": { "contentInset": "never", "backgroundColor": "#8bcbdc" },
   "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_icon", "iconColor": "#1f7f6e" } }
