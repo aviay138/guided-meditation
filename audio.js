@@ -75,9 +75,9 @@ window.Sound = (function () {
   /* צלילי רקע: אפשר לערבב כמה יחד. הקלטות אמיתיות (מפל, ג'ונגל) וצלילים שנוצרים בדפדפן */
   var AMBIENTS = {
     waterfall: T('מפל'), jungle: T("ג'ונגל"), campfire: T('מדורה'), oceanwaves: T('גלי ים'), forestbirds: T('יער, נחל וציפורים'), lightrain: T('גשם קל'), waves: T('גלים מקרוב'), night: T('צרצרי לילה'), stream: T('נחל'), hawaii: T('הוואי: ציפורים וגשם'),
-    wind: T('רוח'), drone: T('בורדון')
+    rain: T('גשם'), wind: T('רוח'), drone: T('הרמוניום')
   };
-  var FILES = { waterfall: 'sounds/waterfall.mp3', jungle: 'sounds/jungle.mp3', campfire: 'sounds/campfire.mp3', oceanwaves: 'sounds/oceanwaves.mp3', forestbirds: 'sounds/forestbirds.mp3', lightrain: 'sounds/lightrain.mp3', hawaii: 'sounds/hawaii.mp3', waves: 'sounds/waves.mp3', night: 'sounds/night.mp3', stream: 'sounds/stream.mp3' }, decoded = {}, ready = {};
+  var FILES = { waterfall: 'sounds/waterfall.mp3', jungle: 'sounds/jungle.mp3', campfire: 'sounds/campfire.mp3', oceanwaves: 'sounds/oceanwaves.mp3', forestbirds: 'sounds/forestbirds.mp3', lightrain: 'sounds/lightrain.mp3', hawaii: 'sounds/hawaii.mp3', waves: 'sounds/waves.mp3', night: 'sounds/night.mp3', stream: 'sounds/stream.mp3', rain: 'sounds/rain.mp3', wind: 'sounds/wind.mp3', drone: 'sounds/drone.mp3' }, decoded = {}, ready = {};
   function loadFile(type) {
     if (decoded[type]) return decoded[type];
     var dc = ctx;
