@@ -309,6 +309,7 @@
       }
       option(null, T('בלי קול'), T('הטקסט מופיע על המסך, שורה אחר שורה'));
       if (window.LANG !== 'en' && !m.novoice) option(BUILT, T('קול מובנה'), T('קול עצבי שנשמע אנושי, בלי הגדרות'));
+      if (canSpeak) option(AUTO, T('קריינות אוטומטית'), T('קול המכשיר שלכם, זמין לכל מדיטציה'));
     }
     function refresh() { Store.list(rid(m)).then(function (l) { if (!closed) renderVoices(l); }); }
 
