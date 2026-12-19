@@ -640,3 +640,8 @@ html body .sky{background:var(--scene)!important}
 html body .layer:not(.player){background:var(--scene)!important}
 html body .sky::before{display:block!important;content:'';position:absolute;width:min(70vmin,420px);height:min(70vmin,420px);border-radius:50%;border:1px solid rgba(79,116,102,.2);top:8vh;inset-inline-start:-18vmin;filter:none;background:none;opacity:1;animation:none}
 html body .sky::after{display:block!important;content:'';position:absolute;width:min(46vmin,280px);height:min(46vmin,280px);border-radius:50%;border:1px solid rgba(79,116,102,.16);top:22vh;inset-inline-end:-14vmin;filter:none;background:none;opacity:1;animation:none}
+
+html body .dict{padding:7px 2px 9px!important;margin:2px 0 12px!important;font-size:.82rem!important;line-height:1.5!important;border-top-width:1px!important}
+html body .dict-head{margin-bottom:1px!important}
+html body .dict-head b{font-size:1.05rem!important}
+html body .dict-head i{font-size:.8rem!important}
