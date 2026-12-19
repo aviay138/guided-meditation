@@ -133,7 +133,9 @@
   "forgive": "forgive.mp3",
   "hard": "hard.mp3",
   "anxiety": "anxiety.mp3",
-  "anger": "anger.mp3"
+  "anger": "anger.mp3",
+  "work": "work.mp3",
+  "open": "open.mp3"
  },
  "en-m": {
   "breathing": "32-breathing.mp3",
@@ -161,6 +163,8 @@
   "forgive": "forgive.mp3",
   "hard": "hard.mp3",
   "anxiety": "anxiety.mp3",
-  "anger": "anger.mp3"
+  "anger": "anger.mp3",
+  "work": "work.mp3",
+  "open": "open.mp3"
  }
 }
