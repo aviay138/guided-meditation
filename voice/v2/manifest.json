@@ -70,7 +70,11 @@
   "ab-worth": "ab-worth.mp3",
   "ab-life": "ab-life.mp3",
   "som-hug": "som-hug.mp3",
-  "som-shake": "som-shake.mp3"
+  "som-shake": "som-shake.mp3",
+  "tsy-anchor": "tsy-anchor.mp3",
+  "tsy-arrive": "tsy-arrive.mp3",
+  "tsy-choice": "tsy-choice.mp3",
+  "tsy-hands": "tsy-hands.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -143,7 +147,11 @@
   "ab-worth": "ab-worth.mp3",
   "ab-life": "ab-life.mp3",
   "som-hug": "som-hug.mp3",
-  "som-shake": "som-shake.mp3"
+  "som-shake": "som-shake.mp3",
+  "tsy-anchor": "tsy-anchor.mp3",
+  "tsy-arrive": "tsy-arrive.mp3",
+  "tsy-choice": "tsy-choice.mp3",
+  "tsy-hands": "tsy-hands.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",
