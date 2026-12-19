@@ -258,7 +258,9 @@
   }
 
   function home() {
-    var g = greeting(), suggested = med(g[1]);
+    var g = greeting();
+    /* בכל שעה עגולה מוצעת מדיטציה אחרת, ועוברים על כולן לפי הסדר */
+    var hourNo = Math.floor((Date.now() - new Date().getTimezoneOffset() * -60000) / 3600000), suggested = MEDS[((hourNo % MEDS.length) + MEDS.length) % MEDS.length];
     var list = h('ul', { class: 'list' }), note = h('p', { class: 'note' });
     function fill(cat) {
       setPref('cat', cat); list.innerHTML = '';
