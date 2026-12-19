@@ -28,7 +28,7 @@
   function clock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function mins(n) { return n === 1 ? T('דקה') : n + T(' דקות'); }
 
-  var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all' }, read('kd.prefs', {}));
+  var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all', guide: 'all' }, read('kd.prefs', {}));
   if (!Array.isArray(prefs.ambient)) prefs.ambient = prefs.ambient && prefs.ambient !== 'none' ? [prefs.ambient] : [];
   function setPref(k, v) { prefs[k] = v; write('kd.prefs', prefs); }
 
@@ -84,7 +84,7 @@
 
   /* ---------- מסכים ---------- */
   var tab = 'home';
-  var SCREENS = { home: home, timer: timerScreen, studio: studio, journal: journal };
+  var SCREENS = { home: home, timer: timerScreen, studio: studio, journal: journal, contact: contact };
   function show(t) {
     tab = t; view.innerHTML = ''; SCREENS[t](); window.scrollTo(0, 0);
     [].forEach.call(document.querySelectorAll('#tabs button'), function (b) {
@@ -249,7 +249,11 @@
     var list = h('ul', { class: 'list' }), note = h('p', { class: 'note' });
     function fill(cat) {
       setPref('cat', cat); list.innerHTML = '';
-      var shown = MEDS.filter(function (m) { return cat === 'all' || (cat === 'fav' ? isFav(m.id) : m.cat === cat); });
+      var shown = MEDS.filter(function (m) {
+        if (prefs.guide === 'full' && m.lines.length < 12) return false;
+        if (prefs.guide === 'light' && m.lines.length >= 12) return false;
+        return cat === 'all' || (cat === 'fav' ? isFav(m.id) : m.cat === cat);
+      });
       shown.forEach(function (m) {
         list.append(row(m, function () { detail(m); }, cat === 'fav' ? function () { fill('fav'); } : null));
       });
@@ -264,6 +268,7 @@
           h('span', { class: 'orb-core' })),
         h('h1', {}, g[0]),
         h('p', {}, T('מתאים לעכשיו: '), h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
+      chips([['all', T('הכול')], ['full', T('הדרכה מלאה וארוכה')], ['light', T('הדרכה קצרה ואוורירית')]], prefs.guide, function (v) { setPref('guide', v); fill(prefs.cat); }, T('סוג ההדרכה')),
       chips([window.CATEGORIES[0], ['fav', T('מועדפים')]].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, T('סינון')),
       list, note);
     fill(prefs.cat);
@@ -524,6 +529,34 @@
       Native.ok ? reminderBlock() : webReminderBlock(),
       h('button', { type: 'button', class: 'primary', onclick: function () { Sound.reset(); Sound.get(); player(null, prefs.minutes * 60); } }, T('להתחיל לשבת')),
       h('p', { class: 'note' }, T('השאירו את המסך דולק. נעילה של הטלפון עלולה להשתיק את הפעמון.')));
+  }
+
+  /* ---------- פניות: תודה, מה אהבתם, מה חסר. נשלח בוואטסאפ ---------- */
+  var WA_NUMBER = '972527731544';
+  function contact() {
+    var kinds = [['thanks', T('תודה')], ['liked', T('מה אהבתי')], ['disliked', T('מה פחות אהבתי')], ['idea', T('מה חסר לי')], ['other', T('אחר')]], kind = 'thanks';
+    var ta = h('textarea', { class: 'write', rows: '5', 'aria-label': T('ההודעה שלכם'), placeholder: T('כותבים כאן…') });
+    var who = h('input', { type: 'text', class: 'name-input', 'aria-label': T('שם (לא חובה)'), placeholder: T('שם (לא חובה)'), maxlength: '60' });
+    var st = h('p', { class: 'muted', role: 'status' });
+    var kindRow = chips(kinds, kind, function (v) { kind = v; }, T('סוג ההודעה')); kindRow.classList.add('wrap');
+    function text() {
+      var label = kinds.filter(function (k) { return k[0] === kind; })[0][1];
+      return T('מרחב') + ' · ' + label + '\n\n' + ta.value.trim() + (who.value.trim() ? '\n\n— ' + who.value.trim() : '');
+    }
+    function ok() { if (ta.value.trim()) return true; st.textContent = T('כתבו כמה מילים קודם.'); return false; }
+    view.append(
+      h('header', { class: 'page-head' }, h('h1', {}, T('כתבו לי')), h('p', {}, T('תודה, רעיון, מה אהבתם ומה פחות. ההודעה נשלחת אליי בוואטסאפ.'))),
+      kindRow, ta, who,
+      h('button', { type: 'button', class: 'primary', onclick: function () {
+        if (!ok()) return;
+        st.textContent = T('פותח את וואטסאפ. שם לוחצים על שליחה.');
+        window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text()), '_blank', 'noopener');
+      } }, T('לשלוח בוואטסאפ')),
+      h('button', { type: 'button', class: 'ghost', onclick: function () {
+        if (!ok()) return;
+        if (navigator.clipboard) navigator.clipboard.writeText(text()).then(function () { st.textContent = T('ההודעה הועתקה.'); }, function () { st.textContent = T('לא הצלחתי להעתיק.'); });
+      } }, T('להעתיק את ההודעה')),
+      st);
   }
 
   /* ---------- אולפן ---------- */

@@ -545,3 +545,10 @@ html body .layer.player .close{background:rgba(255,245,220,.14);border-color:rgb
 .web-reminder .range{flex-wrap:wrap}
 .web-reminder-how{display:grid;gap:4px}
 @media(min-width:620px){.web-reminder-how{grid-template-columns:1fr 1fr;gap:20px}}
+
+/* תפריט עם חמש לשוניות, וטופס פניות */
+html body .tabs{grid-template-columns:repeat(5,1fr)}
+html body .tabs button{font-size:.72rem}
+.name-input{display:block;width:100%;margin:10px 0 14px;padding:12px 14px;border:1px solid var(--edge);background:var(--glass);font:inherit;color:inherit}
+html body .view>.chips.wrap{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0;-webkit-mask-image:none;mask-image:none}
+html body .view textarea.write{width:100%;margin-top:14px;height:150px;min-height:0}
