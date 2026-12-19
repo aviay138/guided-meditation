@@ -52,7 +52,7 @@ window.Render = (function () {
   function build(o) {
     var total = o.total, events = [], loop = null, bells = {};
     var kind = o.bell || 'bowl';
-    return Promise.all([
+    return Sound.loadBells().then(function () { return Promise.all([
       ambientLoop(o.ambient),
       bellBuf(kind, 'start', 14), bellBuf(kind, 'end', TAIL),
       o.interval ? bellBuf(kind, 'interval', 14) : null,
@@ -61,7 +61,7 @@ window.Render = (function () {
         if (b.buf) return mono(b.buf, b.off, b.dur).then(function (d) { return { at: c.at, d: d }; });
         return mono(b, 0, b.duration).then(function (d) { return { at: c.at, d: d }; });
       }))
-    ]).then(function (r) {
+    ]); }).then(function (r) {
       loop = r[0]; var start = r[1], end = r[2], mid = r[3];
       var lead = .15;
       events.push({ at: lead, d: start });

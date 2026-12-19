@@ -89,7 +89,7 @@
     'לפתוח את Google Cloud': 'Open Google Cloud', 'לשמור מפתח': 'Save key', 'טוען קולות…': 'Loading voices…', 'אישה': 'Female', 'גבר': 'Male', 'מכין דוגמה…': 'Preparing a sample…', 'מכין את הקול…': 'Preparing the voice…', 'להסיר את המפתח': 'Remove the key',
     'גוגל דחתה את המפתח. בדקו שה-API של Text-to-Speech פעיל ושהמפתח מתאים לו.': 'Google rejected the key. Check that the Text-to-Speech API is enabled and that the key allows it.', 'לא הצלחתי להתחבר לגוגל. בדקו את החיבור ונסו שוב.': 'Could not reach Google. Check your connection and try again.',
     /* audio.js */
-    'קערה טיבטית': 'Singing bowl', 'פעמון מקדש': 'Temple bell', 'פעמוני רוח': 'Wind chimes', 'מפל': 'Waterfall', 'גלי ים': 'Ocean waves', 'יער, נחל וציפורים': 'Forest, stream and birds', 'גשם קל': 'Light rain', 'הרמוניום': 'Harmonium', 'גלים מקרוב': 'Close waves', 'צרצרי לילה': 'Night crickets', 'הוואי: ציפורים וגשם': 'Hawaii: birds and rain', "ג'ונגל": 'Jungle', 'גשם': 'Rain', 'גלים': 'Waves', 'נחל': 'Stream',
+    'קערה טיבטית': 'Singing bowl', 'פעמון מקדש': 'Temple bell', 'פעמוני רוח': 'Wind chimes', 'מפל': 'Waterfall', 'גלי ים': 'Ocean waves', 'יער, נחל וציפורים': 'Forest, stream and birds', 'גשם קל': 'Light rain', 'גונג': 'Gong', 'הרמוניום': 'Harmonium', 'גלים מקרוב': 'Close waves', 'צרצרי לילה': 'Night crickets', 'הוואי: ציפורים וגשם': 'Hawaii: birds and rain', "ג'ונגל": 'Jungle', 'גשם': 'Rain', 'גלים': 'Waves', 'נחל': 'Stream',
     'רוח': 'Wind', 'מדורה': 'Campfire', 'לילה': 'Night', 'ציפורים': 'Birds', 'בורדון': 'Drone', 'שקט': 'Silence',
     /* index.html */
     'בית': 'Home', 'שעון': 'Timer', 'הקלטה': 'Record', 'ניווט': 'Navigation', 'מעבר בין מצב בהיר לכהה': 'Switch between light and dark',

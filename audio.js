@@ -30,8 +30,27 @@ window.Sound = (function () {
   var BELLS = {
     bowl:   { name: T('קערה טיבטית'), f: 216, len: 11, p: [[1,1,9],[2.71,.55,6],[5.04,.28,3.6],[7.9,.12,2],[11.2,.05,1.1]], beat: .9 },
     temple: { name: T('פעמון מקדש'),  f: 164, len: 12, p: [[.5,.5,10],[1,1,8],[1.19,.45,6],[1.5,.3,5],[2,.5,4],[2.66,.22,2.6],[3.0,.18,2]], beat: .6 },
-    chime:  { name: T('פעמוני רוח'),  f: 587, len: 6,  p: [[1,1,4],[2.76,.35,1.8],[5.4,.12,.8]], beat: 1.6 }
+    chime:  { name: T('פעמוני רוח'),  f: 587, len: 6,  p: [[1,1,4],[2.76,.35,1.8],[5.4,.12,.8]], beat: 1.6 },
+    gong:   { name: T('גונג'),        f: 110, len: 12, p: [[1,1,9],[1.47,.6,7],[2.09,.45,5],[2.8,.3,3.5],[4.1,.15,2]], beat: .5 }
   };
+  /* הקלטות אמיתיות של פעמונים. עד שהן נטענות (או אם נכשלו) משמיעים את הפעמון שנוצר בדפדפן */
+  var BELL_FILES = { bowl: 'sounds/bell-bowl.mp3', temple: 'sounds/bell-temple.mp3', chime: 'sounds/bell-chime.mp3', gong: 'sounds/bell-gong.mp3' }, bellBuf = {}, bellLoad = null;
+  function loadBells() {
+    if (bellLoad) return bellLoad;
+    var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OC) return (bellLoad = Promise.resolve());
+    var dc = new OC(2, 1, 44100);
+    return (bellLoad = Promise.all(Object.keys(BELL_FILES).map(function (k) {
+      return fetch(BELL_FILES[k]).then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+        .then(function (a) { return new Promise(function (ok, no) { var p = dc.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); }); })
+        .then(function (b) { bellBuf[k] = b; }, function () {});
+    })));
+  }
+  function strike(buf, at, gain, maxDur) {
+    var s = ctx.createBufferSource(), g = ctx.createGain(), d = Math.min(maxDur, buf.duration);
+    s.buffer = buf; g.gain.setValueAtTime(gain, at); g.gain.setValueAtTime(gain, at + Math.max(0, d - 3)); g.gain.linearRampToValueAtTime(0, at + d);
+    s.connect(g); g.connect(master); g.connect(verb); s.start(at, 0, d);
+  }
   function strikeBuffer(kind, mult) {
     var key = kind + mult + ctx.sampleRate;
     if (cache[key]) return cache[key];
@@ -62,6 +81,12 @@ window.Sound = (function () {
   /* kind: סוג הפעמון. mode: start | interval | end */
   function bell(kind, at, mode) {
     get(); at = at || ctx.currentTime + .03;
+    if (bellBuf[kind]) {
+      var fb = bellBuf[kind];
+      if (mode === 'end') { strike(fb, at, .9, 24); strike(fb, at + 7, .6, 18); }
+      else strike(fb, at, mode === 'interval' ? .45 : .8, 12);
+      return;
+    }
     if (mode === 'end') {
       play(strikeBuffer(kind, 1), at, .8, true);
       play(strikeBuffer(kind, 1), at + 3.2, .65, true);
@@ -214,5 +239,5 @@ window.Sound = (function () {
     });
   }
 
-  return { get: get, reset: reset, bell: bell, play: play, ambient: ambient, offline: offline, BELLS: BELLS, AMBIENTS: AMBIENTS };
+  return { get: get, reset: reset, loadBells: loadBells, bell: bell, play: play, ambient: ambient, offline: offline, BELLS: BELLS, AMBIENTS: AMBIENTS };
 })();

@@ -29,6 +29,7 @@
   function mins(n) { return n === 1 ? T('דקה') : n + T(' דקות'); }
 
   var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all', guide: 'all' }, read('kd.prefs', {}));
+  if (window.Sound && Sound.loadBells) Sound.loadBells();
   if (!Array.isArray(prefs.ambient)) prefs.ambient = prefs.ambient && prefs.ambient !== 'none' ? [prefs.ambient] : [];
   /* הנדפן הוסר: מנקים אותו מהבחירות השמורות */
   var okAmb = Object.keys(Sound.AMBIENTS);
