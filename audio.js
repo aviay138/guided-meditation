@@ -75,9 +75,10 @@ window.Sound = (function () {
   /* צלילי רקע: אפשר לערבב כמה יחד. הקלטות אמיתיות (מפל, ג'ונגל) וצלילים שנוצרים בדפדפן */
   var AMBIENTS = {
     waterfall: T('מפל'), jungle: T("ג'ונגל"), rain: T('גשם'), waves: T('גלים'), stream: T('נחל'),
-    wind: T('רוח'), fire: T('מדורה'), night: T('לילה'), birds: T('ציפורים'), drone: T('בורדון')
+    wind: T('רוח'), fire: T('מדורה'), night: T('לילה'), birds: T('ציפורים'), drone: T('בורדון'),
+    campfire: T('מדורה אמיתית'), oceanwaves: T('גלי ים אמיתיים'), forestbirds: T('יער, נחל וציפורים'), lightrain: T('גשם קל אמיתי'), hawaii: T('הוואי: ציפורים וגשם')
   };
-  var FILES = { waterfall: 'sounds/waterfall.mp3', jungle: 'sounds/jungle.mp3' }, decoded = {}, ready = {};
+  var FILES = { waterfall: 'sounds/waterfall.mp3', jungle: 'sounds/jungle.mp3', campfire: 'sounds/campfire.mp3', oceanwaves: 'sounds/oceanwaves.mp3', forestbirds: 'sounds/forestbirds.mp3', lightrain: 'sounds/lightrain.mp3', hawaii: 'sounds/hawaii.mp3' }, decoded = {}, ready = {};
   function loadFile(type) {
     if (decoded[type]) return decoded[type];
     var dc = ctx;
