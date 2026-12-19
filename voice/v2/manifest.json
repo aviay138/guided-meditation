@@ -25,7 +25,12 @@
   "anger": "anger.mp3",
   "anxiety": "anxiety.mp3",
   "forgive": "forgive.mp3",
-  "hard": "hard.mp3"
+  "hard": "hard.mp3",
+  "intention": "intention.mp3",
+  "lunch": "lunch.mp3",
+  "open": "open.mp3",
+  "talk": "talk.mp3",
+  "work": "work.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -53,7 +58,12 @@
   "anger": "anger.mp3",
   "anxiety": "anxiety.mp3",
   "forgive": "forgive.mp3",
-  "hard": "hard.mp3"
+  "hard": "hard.mp3",
+  "intention": "intention.mp3",
+  "lunch": "lunch.mp3",
+  "open": "open.mp3",
+  "talk": "talk.mp3",
+  "work": "work.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",

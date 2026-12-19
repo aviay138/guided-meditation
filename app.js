@@ -30,7 +30,8 @@
 
   var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all', guide: 'all' }, read('kd.prefs', {}));
   if (!Array.isArray(prefs.ambient)) prefs.ambient = prefs.ambient && prefs.ambient !== 'none' ? [prefs.ambient] : [];
-  if (!prefs.hp1) { if (!prefs.ambient.length) prefs.ambient = ['handpan']; prefs.hp1 = 1; write('kd.prefs', prefs); }
+  /* הנדפן הוסר: מנקים אותו מהבחירות השמורות */
+  if (prefs.ambient.indexOf('handpan') >= 0) { prefs.ambient = prefs.ambient.filter(function (x) { return x !== 'handpan'; }); write('kd.prefs', prefs); }
   function setPref(k, v) { prefs[k] = v; write('kd.prefs', prefs); }
 
   function chips(options, current, onPick, label) {
@@ -84,6 +85,9 @@
   function closeButton(fn) { return h('button', { type: 'button', class: 'close', 'aria-label': T('סגירה'), onclick: fn || closeLayer }, '✕'); }
 
   /* ---------- מסכים ---------- */
+  /* בכל כניסה לאתר המדיטציות ברשימה בסדר אחר */
+  var ORDER = MEDS.slice();
+  for (var oi = ORDER.length - 1; oi > 0; oi--) { var oj = Math.floor(Math.random() * (oi + 1)), ot = ORDER[oi]; ORDER[oi] = ORDER[oj]; ORDER[oj] = ot; }
   var tab = 'home';
   var SCREENS = { home: home, timer: timerScreen, studio: studio, journal: journal, contact: contact };
   function show(t) {
@@ -265,7 +269,7 @@
     var list = h('ul', { class: 'list' }), note = h('p', { class: 'note' });
     function fill(cat) {
       setPref('cat', cat); list.innerHTML = '';
-      var shown = MEDS.filter(function (m) {
+      var shown = ORDER.filter(function (m) {
         if (prefs.guide === 'full' && m.lines.length < 12) return false;
         if (prefs.guide === 'light' && m.lines.length >= 12) return false;
         return cat === 'all' || (cat === 'fav' ? isFav(m.id) : m.cat === cat);

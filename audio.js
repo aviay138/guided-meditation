@@ -74,7 +74,7 @@ window.Sound = (function () {
 
   /* צלילי רקע: אפשר לערבב כמה יחד. הקלטות אמיתיות (מפל, ג'ונגל) וצלילים שנוצרים בדפדפן */
   var AMBIENTS = {
-    handpan: T('הנדפן'), waterfall: T('מפל'), jungle: T("ג'ונגל"), rain: T('גשם'), waves: T('גלים'), stream: T('נחל'),
+    waterfall: T('מפל'), jungle: T("ג'ונגל"), rain: T('גשם'), waves: T('גלים'), stream: T('נחל'),
     wind: T('רוח'), fire: T('מדורה'), night: T('לילה'), birds: T('ציפורים'), drone: T('בורדון')
   };
   var FILES = { waterfall: 'sounds/waterfall.mp3', jungle: 'sounds/jungle.mp3' }, decoded = {}, ready = {};
@@ -148,26 +148,6 @@ window.Sound = (function () {
     });
   }
   var amb = null;
-  function handpan() {
-    /* הנדפן: צלילים רכים בסולם רה מינור, דלילים, עם הרבה שקט ביניהם */
-    return synth(90, function (d, sr, c) {
-      var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      var scale = [146.83, 220, 233.08, 261.63, 293.66, 329.63, 349.23, 440, 466.16, 523.25], idx = 4, t = 1.2;
-      function strike(at, f, amp) {
-        var P = [[1, 1, 2.8], [2, .38, 1.7], [3.01, .14, .9], [4.2, .05, .5]], a0 = Math.floor((at + (c ? .011 : 0)) * sr), n = Math.floor(sr * 7);
-        P.forEach(function (q) {
-          var w = 2 * Math.PI * f * q[0] / sr, k = Math.exp(-1 / (q[2] * sr)), env = q[1] * amp, ph = c ? .4 : 0;
-          for (var i = 0; i < n && a0 + i < d.length; i++) { d[a0 + i] += env * Math.sin(w * i + ph) * Math.min(1, i / (sr * .004)); env *= k; }
-        });
-      }
-      while (t < 82) {
-        idx = Math.max(0, Math.min(scale.length - 1, idx + [-2, -1, -1, 0, 1, 1, 2][Math.floor(rnd() * 7)]));
-        strike(t, scale[idx], .16 * (.7 + .3 * rnd()));
-        if (rnd() < .22) strike(t + .35 + rnd() * .2, scale[Math.max(0, idx - 2)], .1);
-        t += 1.6 + rnd() * 2.4 + (rnd() < .18 ? 3.5 : 0);
-      }
-    });
-  }
   function ambient(types, volume, opts) {
     types = [].concat(types || []).filter(function (t) { return AMBIENTS[t]; });
     if (!types.length) return null;
@@ -201,7 +181,6 @@ window.Sound = (function () {
       else if (type === 'wind') { var w = src(noise(10, true), 'bandpass', 500, .7 * share); lfo(w.f.frequency, .07, 260); lfo(w.g.gain, .05, .3 * share); }
       else if (type === 'stream') { src(noise(5), 'bandpass', 2400, .18 * share); var q = src(noise(7), 'highpass', 4200, .035 * share); lfo(q.g.gain, .4, .02 * share); src(noise(8, true), 'lowpass', 400, .18 * share); }
       else if (type === 'fire') { src(crackle(), 'lowpass', 6500, .55 * share); }
-      else if (type === 'handpan') { src(handpan(), 'lowpass', 6000, 1.1 * share); }
       else if (type === 'night') { src(crickets(), 'highpass', 800, .8 * share); }
       else if (type === 'birds') { src(chirps(), 'highpass', 1200, .9 * share); }
       else if (type === 'drone') {
