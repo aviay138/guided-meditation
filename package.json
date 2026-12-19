@@ -2,7 +2,7 @@
   "name": "merhav",
   "version": "1.0.0",
   "private": true,
-  "description": "מרחב: מדיטציות מודרכות. עטיפת iOS/Android עם Capacitor",
+  "description": "אין: מדיטציות מודרכות. עטיפת iOS/Android עם Capacitor",
   "scripts": {
     "build": "bash scripts/build-www.sh",
     "ios:add": "npm run build && npx cap add ios && bash scripts/patch-ios.sh",

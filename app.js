@@ -285,11 +285,15 @@
     }
     view.append(
       h('header', { class: 'hero' },
-        h('p', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true', html: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10.5" pathLength="100" stroke-dasharray="84 16" transform="rotate(-62 14 14)"/><circle class="dot" cx="21.6" cy="6.6" r="1.7"/></svg>' }), T('מרחב')),
+        h('p', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true', html: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10.5" pathLength="100" stroke-dasharray="84 16" transform="rotate(-62 14 14)"/><circle class="dot" cx="21.6" cy="6.6" r="1.7"/></svg>' }), T('אין')),
         h('button', { type: 'button', class: 'orb', hue: suggested.hue, 'aria-label': T('להתחיל: ') + suggested.name, onclick: function () { detail(suggested); } },
           h('span', { class: 'orb-core' })),
         h('h1', {}, g[0]),
         h('p', {}, T('מתאים לעכשיו: '), h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
+      h('div', { class: 'dict' },
+        h('p', { class: 'dict-head' }, h('b', {}, T('אַיִן')), ' ', h('i', {}, T('שם עצם'))),
+        h('p', {}, '1. ', T('היעדר, כלום, שקט בלי מילים.')),
+        h('p', {}, '2. ', T('בקבלה ובחסידות: המקור הפתוח שממנו הכול נולד.'))),
       explainer(),
       chips([['all', T('הכול')], ['full', T('הדרכה מלאה וארוכה')], ['light', T('הדרכה קצרה ואוורירית')]], prefs.guide, function (v) { setPref('guide', v); fill(prefs.cat); }, T('סוג ההדרכה')),
       chips([window.CATEGORIES[0], ['fav', T('מועדפים')]].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, T('סינון')),
@@ -479,7 +483,7 @@
 
     try {
       if (navigator.mediaSession) {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: m ? m.name : T('שעון מדיטציה'), artist: T('מרחב'), artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: m ? m.name : T('שעון מדיטציה'), artist: T('אין'), artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
         navigator.mediaSession.setActionHandler('pause', function () { if (running()) toggle.click(); });
         navigator.mediaSession.setActionHandler('play', function () { if (!running()) toggle.click(); });
       }
@@ -554,7 +558,7 @@
       LN.requestPermissions().then(function (p) {
         if (p.display !== 'granted') { r = { on: false, time: r.time }; setPref('reminder', r); show('timer'); return; }
         return off().then(function () {
-          return LN.schedule({ notifications: [{ id: 1, title: T('מרחב'), body: T('רגע של שקט מחכה לך'), schedule: { on: { hour: +hm[0], minute: +hm[1] }, allowWhileIdle: true } }] });
+          return LN.schedule({ notifications: [{ id: 1, title: T('אין'), body: T('רגע של שקט מחכה לך'), schedule: { on: { hour: +hm[0], minute: +hm[1] }, allowWhileIdle: true } }] });
         }).then(function () { msg.textContent = T('התזכורת נקבעה לשעה ') + r.time; });
       }).catch(function () { msg.textContent = T('לא הצלחתי לקבוע תזכורת. אשרו התראות בהגדרות המכשיר.'); });
     }
@@ -579,7 +583,7 @@
     function when2() { var hm = (time.value || '20:30').split(':'), d = new Date(); return { y: d.getFullYear(), mo: d.getMonth() + 1, d: d.getDate(), h: +hm[0], mi: +hm[1] }; }
     function pad(n) { return String(n).padStart(2, '0'); }
     function stamp(w, plus) { var t = w.h * 60 + w.mi + (plus || 0); return '' + w.y + pad(w.mo) + pad(w.d) + 'T' + pad(Math.floor(t / 60) % 24) + pad(t % 60) + '00'; }
-    var TITLE = T('מרחב') + ': ' + T('זמן למדיטציה'), LINK = 'https://aviay138.github.io/guided-meditation/';
+    var TITLE = T('אין') + ': ' + T('זמן למדיטציה'), LINK = 'https://aviay138.github.io/guided-meditation/';
     function addIcs() {
       var w = when2(), now = new Date(), z = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
       var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Merhav//Meditation//HE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:merhav-daily-meditation@aviay138.github.io', 'DTSTAMP:' + z,
@@ -636,7 +640,7 @@
     var kindRow = chips(kinds, kind, function (v) { kind = v; }, T('סוג ההודעה')); kindRow.classList.add('wrap');
     function text() {
       var label = kinds.filter(function (k) { return k[0] === kind; })[0][1];
-      return T('מרחב') + ' · ' + label + '\n\n' + ta.value.trim() + (who.value.trim() ? '\n\n— ' + who.value.trim() : '');
+      return T('אין') + ' · ' + label + '\n\n' + ta.value.trim() + (who.value.trim() ? '\n\n— ' + who.value.trim() : '');
     }
     function ok() { if (ta.value.trim()) return true; st.textContent = T('כתבו כמה מילים קודם.'); return false; }
     view.append(
@@ -807,7 +811,7 @@
     function save() { if (!deleted) { putNote(note); status.textContent = note.text.trim() ? T('נשמר במכשיר הזה') : ''; } }
     function leave() { save(); closeLayer(); if (tab === 'journal' || !existing) show('journal'); }
     function shareText() {
-      return (note.text.trim() + '\n\n— ' + T('מרחב') + (note.med ? ' · ' + note.med : '') + ' · ' + new Date(note.t).toLocaleDateString(LOC));
+      return (note.text.trim() + '\n\n— ' + T('אין') + (note.med ? ' · ' + note.med : '') + ' · ' + new Date(note.t).toLocaleDateString(LOC));
     }
     function share() {
       if (!note.text.trim()) return;
@@ -903,7 +907,7 @@
     [].forEach.call(document.querySelectorAll('#tabs span'), function (s) { s.textContent = T(s.textContent); });
     document.getElementById('tabs').setAttribute('aria-label', T('ניווט'));
     var th = document.getElementById('theme'); th.setAttribute('aria-label', T('מעבר בין מצב בהיר לכהה'));
-    document.title = T('מרחב · מדיטציות מודרכות');
+    document.title = T('אין · מדיטציות מודרכות');
     var d = document.querySelector('meta[name=description]'); if (d) d.content = T('מקום שקט להאט בו: מדיטציות מודרכות בעברית, הקלטה בקול שלכם, שעון ופעמון.');
     var lb = document.getElementById('lang'); lb.textContent = en ? 'עב' : 'EN'; lb.setAttribute('aria-label', en ? 'עברית' : 'English'); lb.lang = en ? 'he' : 'en';
     lb.addEventListener('click', function () { window.setLang(en ? 'he' : 'en'); });
