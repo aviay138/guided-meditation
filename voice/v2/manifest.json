@@ -19,7 +19,9 @@
   "som-orient": "som-orient.mp3",
   "som-feet": "som-feet.mp3",
   "shoulders": "shoulders.mp3",
-  "pmr": "pmr.mp3"
+  "pmr": "pmr.mp3",
+  "closeday": "closeday.mp3",
+  "stars": "stars.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -41,7 +43,9 @@
   "som-orient": "som-orient.mp3",
   "som-feet": "som-feet.mp3",
   "shoulders": "shoulders.mp3",
-  "pmr": "pmr.mp3"
+  "pmr": "pmr.mp3",
+  "closeday": "closeday.mp3",
+  "stars": "stars.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",
@@ -63,7 +67,9 @@
   "som-orient": "som-orient.mp3",
   "som-feet": "som-feet.mp3",
   "shoulders": "shoulders.mp3",
-  "pmr": "pmr.mp3"
+  "pmr": "pmr.mp3",
+  "closeday": "closeday.mp3",
+  "stars": "stars.mp3"
  },
  "en-m": {
   "breathing": "32-breathing.mp3",
@@ -85,6 +91,8 @@
   "som-orient": "som-orient.mp3",
   "som-feet": "som-feet.mp3",
   "shoulders": "shoulders.mp3",
-  "pmr": "pmr.mp3"
+  "pmr": "pmr.mp3",
+  "closeday": "closeday.mp3",
+  "stars": "stars.mp3"
  }
 }
