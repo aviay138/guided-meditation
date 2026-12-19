@@ -63,8 +63,8 @@
     });
     return [
       h('h3', {}, T('פעמון')),
-      chips(bells, prefs.bell, function (v) { setPref('bell', v); Sound.bell(v, 0, 'start'); }, T('סוג הפעמון')),
-      h('button', { type: 'button', class: 'link', onclick: function () { Sound.bell(prefs.bell, 0, 'end'); } }, T('לשמוע את פעמון הסיום')),
+      chips(bells, prefs.bell, function (v) { setPref('bell', v); Sound.bell(v, 0, 'preview'); }, T('סוג הפעמון')),
+      h('button', { type: 'button', class: 'link', onclick: function () { Sound.bell(prefs.bell, 0, 'endpreview'); } }, T('לשמוע את פעמון הסיום')),
       h('h3', {}, T('צלילי רקע (אפשר לערבב)')), row,
       h('label', { class: 'range' }, T('עוצמת הרקע'), h('input', { type: 'range', min: '0', max: '1', step: '.05', value: prefs.volume, 'aria-label': T('עוצמת הרקע'), oninput: function (e) {
         setPref('volume', +e.target.value); if (preview) preview.volume(prefs.volume);

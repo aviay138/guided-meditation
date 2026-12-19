@@ -84,9 +84,12 @@ window.Sound = (function () {
     if (bellBuf[kind]) {
       var fb = bellBuf[kind];
       if (mode === 'end') { strike(fb, at, .9, 24); strike(fb, at + 7, .6, 18); }
+      else if (mode === 'preview') strike(fb, at, .8, 4);
+      else if (mode === 'endpreview') strike(fb, at, .9, 8);
       else strike(fb, at, mode === 'interval' ? .45 : .8, 12);
       return;
     }
+    if (mode === 'endpreview') mode = 'end';
     if (mode === 'end') {
       play(strikeBuffer(kind, 1), at, .8, true);
       play(strikeBuffer(kind, 1), at + 3.2, .65, true);
