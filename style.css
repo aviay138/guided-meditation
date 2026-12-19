@@ -623,3 +623,12 @@ html body .layer.player .close{background:transparent!important;border:1px solid
 html body .layer.player .primary{background:transparent!important;background-image:none!important;color:#eef0e9!important;border:1px solid rgba(238,240,233,.55)!important;box-shadow:none!important}
 html body .layer.player .progress .now{box-shadow:none!important;background:#a9cdbd}
 html body .layer.player .halo .orb-core,html body .layer.player .orb-core{background:radial-gradient(circle at 50% 42%,#38544a,#2a423a 70%)!important;box-shadow:none!important;border:1px solid rgba(169,205,189,.4)}
+
+/* ערך מילון, בסגנון אבן שושן */
+html body .dict{background:var(--paper)!important;border:0!important;border-top:2px solid var(--ink)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 4px 14px!important;margin:6px 0 20px;color:var(--ink);font-size:1rem;line-height:1.7}
+html body .dict p{margin:0}
+html body .dict-head{margin-bottom:4px!important}
+html body .dict-head b{font-family:Heebo,sans-serif;font-weight:700!important;font-size:1.45rem!important;letter-spacing:0!important;color:var(--ink)}
+html body .dict-head i{font-style:normal!important;font-size:.95rem;color:var(--ink);font-weight:400;margin-inline-start:6px}
+html body .dict-def{font-weight:300;padding-inline-start:0}
+html body .dict-def b{font-weight:700;margin-inline-end:2px}
