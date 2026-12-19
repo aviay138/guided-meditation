@@ -632,3 +632,11 @@ html body .dict-head b{font-family:Heebo,sans-serif;font-weight:700!important;fo
 html body .dict-head i{font-style:normal!important;font-size:.95rem;color:var(--ink);font-weight:400;margin-inline-start:6px}
 html body .dict-def{font-weight:300;padding-inline-start:0}
 html body .dict-def b{font-weight:700;margin-inline-end:2px}
+
+/* רקע: שמיים בהירים וגבעות ירוקות רכות */
+html body{--scene:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C60 30 110 40 170 62 C230 84 290 30 400 56 L400 140 L0 140Z' fill='%23dfe8dc'/%3E%3Cpath d='M0 92 C70 60 130 84 200 78 C270 72 330 52 400 82 L400 140 L0 140Z' fill='%23cddbcc'/%3E%3Cpath d='M0 112 C80 96 150 116 230 106 C300 98 350 94 400 108 L400 140 L0 140Z' fill='%23b9cdbe'/%3E%3C/svg%3E") bottom/100% 38vh no-repeat,radial-gradient(70vmax 46vmax at 88% -6%,rgba(206,224,214,.95),transparent 68%),radial-gradient(60vmax 40vmax at 6% 30%,rgba(232,236,220,.8),transparent 70%),linear-gradient(#f4f4ec,#eef2ea 60%,#e6eee4)}
+html[data-theme=dark] body{--scene:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C60 30 110 40 170 62 C230 84 290 30 400 56 L400 140 L0 140Z' fill='%23243430'/%3E%3Cpath d='M0 92 C70 60 130 84 200 78 C270 72 330 52 400 82 L400 140 L0 140Z' fill='%23283a35'/%3E%3Cpath d='M0 112 C80 96 150 116 230 106 C300 98 350 94 400 108 L400 140 L0 140Z' fill='%232d423c'/%3E%3C/svg%3E") bottom/100% 38vh no-repeat,radial-gradient(70vmax 46vmax at 88% -6%,rgba(52,78,70,.7),transparent 68%),linear-gradient(#1c2623,#18221f)}
+html body .sky{background:var(--scene)!important}
+html body .layer:not(.player){background:var(--scene)!important}
+html body .sky::before{display:block!important;content:'';position:absolute;width:min(70vmin,420px);height:min(70vmin,420px);border-radius:50%;border:1px solid rgba(79,116,102,.2);top:8vh;inset-inline-start:-18vmin;filter:none;background:none;opacity:1;animation:none}
+html body .sky::after{display:block!important;content:'';position:absolute;width:min(46vmin,280px);height:min(46vmin,280px);border-radius:50%;border:1px solid rgba(79,116,102,.16);top:22vh;inset-inline-end:-14vmin;filter:none;background:none;opacity:1;animation:none}
