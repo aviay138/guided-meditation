@@ -28,9 +28,8 @@
   function clock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function mins(n) { return n === 1 ? T('דקה') : n + T(' דקות'); }
 
-  var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all', len: 'all' }, read('kd.prefs', {}));
+  var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all' }, read('kd.prefs', {}));
   if (!Array.isArray(prefs.ambient)) prefs.ambient = prefs.ambient && prefs.ambient !== 'none' ? [prefs.ambient] : [];
-  if (!prefs.hp1) { if (!prefs.ambient.length) prefs.ambient = ['handpan']; prefs.hp1 = 1; write('kd.prefs', prefs); }
   function setPref(k, v) { prefs[k] = v; write('kd.prefs', prefs); }
 
   function chips(options, current, onPick, label) {
@@ -85,7 +84,7 @@
 
   /* ---------- מסכים ---------- */
   var tab = 'home';
-  var SCREENS = { home: home, timer: timerScreen, studio: studio, journal: journal, contact: contact };
+  var SCREENS = { home: home, timer: timerScreen, studio: studio, journal: journal };
   function show(t) {
     tab = t; view.innerHTML = ''; SCREENS[t](); window.scrollTo(0, 0);
     [].forEach.call(document.querySelectorAll('#tabs button'), function (b) {
@@ -250,11 +249,7 @@
     var list = h('ul', { class: 'list' }), note = h('p', { class: 'note' });
     function fill(cat) {
       setPref('cat', cat); list.innerHTML = '';
-      var shown = MEDS.filter(function (m) {
-        if (prefs.len === 'short' && m.min > 10) return false;
-        if (prefs.len === 'long' && m.min <= 10) return false;
-        return cat === 'all' || (cat === 'fav' ? isFav(m.id) : m.cat === cat);
-      });
+      var shown = MEDS.filter(function (m) { return cat === 'all' || (cat === 'fav' ? isFav(m.id) : m.cat === cat); });
       shown.forEach(function (m) {
         list.append(row(m, function () { detail(m); }, cat === 'fav' ? function () { fill('fav'); } : null));
       });
@@ -269,7 +264,6 @@
           h('span', { class: 'orb-core' })),
         h('h1', {}, g[0]),
         h('p', {}, T('מתאים לעכשיו: '), h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
-      chips([['all', T('הכול')], ['short', T('קצרות · עד 10 דק׳')], ['long', T('ארוכות · 12 דק׳ ומעלה')]], prefs.len, function (v) { setPref('len', v); fill(prefs.cat); }, T('אורך')),
       chips([window.CATEGORIES[0], ['fav', T('מועדפים')]].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, T('סינון')),
       list, note);
     fill(prefs.cat);
@@ -315,7 +309,6 @@
 
     function start() {
       Sound.reset(); var ctx = Sound.get();   /* בתוך הלחיצה, כדי שהדפדפן ירשה צליל */
-      unlockAudio();
       if (voice && voice.auto && canSpeak) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
       startBtn.disabled = true; status.textContent = voice && (voice.google || voice.built) ? T('מכין את הקול…') : voice && !voice.auto ? T('מביא את ההקלטה…') : '';
       var load = voice && voice.built
@@ -340,15 +333,11 @@
             }));
           })
         : Promise.resolve(null);
-      load.then(function (buffers) {
-        if (closed) return;
-        return launch(m, minutes * 60, buffers, voice && !voice.auto && voice.reader, !!(voice && voice.auto), function (t) { status.textContent = t; });
-      }).then(null,
+      load.then(function (buffers) { if (!closed) player(m, minutes * 60, buffers, voice && !voice.auto && voice.reader, !!(voice && voice.auto)); },
         function (e) { startBtn.disabled = false; status.textContent = voice && voice.built ? T('לא הצלחתי לטעון את הקול. בדקו חיבור לאינטרנט, או בחרו קול אחר.') : voice && voice.google ? gErr(e) : T('לא הצלחתי לנגן את ההקלטה הזו בדפדפן הזה. בחרו קול אחר או "בלי קול".'); });
     }
 
     var durations = [3, 5, 10, 12, 15, 20, 30];
-    if (m.min > 10) durations.push(45);
     if (durations.indexOf(minutes) < 0) durations.push(minutes);
     durations.sort(function (a, b) { return a - b; });
 
@@ -359,7 +348,6 @@
         h('h2', {}, m.name), h('p', { class: 'sub' }, m.sub),
         h('h3', {}, T('כמה זמן')),
         chips(durations.map(function (d) { return [d, d + T(' דק׳')]; }), minutes, function (v) { minutes = v; }, T('משך')),
-        m.lines.length >= 12 ? h('p', { class: 'muted' }, T('ככל שהזמן ארוך יותר, יש בו יותר הקראה.')) : null,
         h('h3', {}, T('מי מקריא')),
         h('div', { class: 'voice-line rec-line' }, h('button', { type: 'button', class: 'voice', onclick: function () { recorder(m); } }, h('strong', {}, T('להקליט את המדיטציה בקולי')), h('small', {}, T('הקול שלכם, נשמר במכשיר הזה')))),
         voices,
@@ -376,24 +364,13 @@
   /* ---------- נגן ---------- */
   /* פורסים את השורות על פני הזמן שנבחר: זמן הדיבור קבוע, והשקט מתחלק לפי המשקלים */
   function plan(m, total, buffers, tts) {
-    var lead = 5, n = m.lines.length;
-    function add(a, b) { return a + b; }
-    var all = m.lines.map(function (l, i) { return buffers ? (buffers[i].buf ? buffers[i].dur : buffers[i].duration) : Math.max(4, l[0].length / ((window.LANG === 'en' ? 14 : 11) * (tts ? .8 : 1))); });
-    /* ככל שהזמן ארוך יותר, יש יותר הקראה: ההקראה תופסת עד כשליש מהזמן, ואם אין מקום לכל השורות בוחרים מהן בפיזור שווה (תמיד הראשונה והאחרונה) */
-    var sum = all.reduce(add, 0), budget = total * .3, keep = [], k;
-    if (sum <= budget || n < 4) for (k = 0; k < n; k++) keep.push(k);
-    else {
-      var ends = all[0] + all[n - 1], f = Math.max(0, Math.min(1, (budget - ends) / Math.max(1, sum - ends)));
-      keep.push(0);
-      for (k = 0; k < n - 2; k++) if (Math.floor((k + 1) * f) > Math.floor(k * f)) keep.push(k + 1);
-      keep.push(n - 1);
-    }
-    var speak = keep.map(function (i) { return all[i]; });
-    var weight = keep.reduce(function (s, i, q) { return s + (q < keep.length - 1 ? m.lines[i][1] : 0); }, 0) || 1;
-    var free = total - lead - speak.reduce(add, 0) - 3;
-    var at = lead, cues = keep.map(function (i, q) {
-      var cue = { at: at, text: m.lines[i][0], i: i };
-      at += speak[q] + Math.max(2, free * m.lines[i][1] / weight);
+    var lead = 5;
+    var speak = m.lines.map(function (l, i) { return buffers ? (buffers[i].buf ? buffers[i].dur : buffers[i].duration) : Math.max(4, l[0].length / ((window.LANG === 'en' ? 14 : 11) * (tts ? .8 : 1))); });
+    var weight = m.lines.reduce(function (s, l, i) { return s + (i < m.lines.length - 1 ? l[1] : 0); }, 0);
+    var free = total - lead - speak.reduce(function (a, b) { return a + b; }, 0) - 3;
+    var at = lead, cues = m.lines.map(function (l, i) {
+      var cue = { at: at, text: l[0] };
+      at += speak[i] + Math.max(2, free * l[1] / weight);
       return cue;
     });
     var last = cues[cues.length - 1];
@@ -404,42 +381,16 @@
     return h('div', { class: 'candle', 'aria-hidden': 'true' }, h('div', { class: 'flame' }, h('i'), h('b')), h('div', { class: 'wick' }), h('div', { class: 'wax' }));
   }
 
-  /* ---------- נגן שמע רגיל: ממשיך כשהמסך נעול ובאפליקציות אחרות ---------- */
-  var AUDIO = null;
-  function audioEl() {
-    if (!AUDIO) { AUDIO = new Audio(); AUDIO.preload = 'auto'; AUDIO.setAttribute('playsinline', ''); }
-    return AUDIO;
-  }
-  /* חייב לרוץ בתוך לחיצה: באייפון רק כך הנגן יורשה לנגן אחרי שההכנה מסתיימת */
-  function unlockAudio() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; var a = audioEl(); a.src = Render.silentUrl(); var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
-  }
-  function launch(m, seconds, buffers, reader, tts, say) {
-    if (tts || !window.Render || !Render.supported()) { player(m, seconds, buffers, reader, tts); return Promise.resolve(); }
+  /* m = null עבור שעון מדיטציה */
+  function player(m, seconds, buffers, reader, tts) {
+    var ctx = Sound.get();
     var p = m ? plan(m, seconds, buffers, tts) : { cues: [], total: seconds };
-    say(T('מכין את המדיטציה…'));
-    return Render.build({
-      total: p.total, cues: p.cues, buffers: buffers, bell: prefs.bell, ambient: prefs.ambient, volume: prefs.volume, interval: m ? 0 : prefs.interval,
-      onProgress: function (x) { say(T('מכין את המדיטציה…') + ' ' + Math.round(x * 100) + '%'); }
-    }).then(function (r) { player(m, seconds, buffers, reader, false, { audio: audioEl(), url: r.url, plan: p }); },
-      function () { player(m, seconds, buffers, reader, tts); });
-  }
-
-  /* m = null עבור שעון מדיטציה. rendered: מדיטציה שכבר רונדרה לקובץ שמע */
-  function player(m, seconds, buffers, reader, tts, rendered) {
-    var A = rendered ? rendered.audio : null;
-    var ctx = A ? null : Sound.get();
-    var p = rendered ? rendered.plan : m ? plan(m, seconds, buffers, tts) : { cues: [], total: seconds };
-    var t0 = A ? 0 : ctx.currentTime + .15, total = p.total, amb = null;
-    if (!A) {
-      amb = Sound.ambient(prefs.ambient, prefs.volume);
-      Sound.bell(prefs.bell, t0, 'start');
-      if (buffers) p.cues.forEach(function (c) { var b = buffers[c.i]; if (b.buf) Sound.play(b.buf, t0 + c.at, 1, false, b.off, b.dur); else Sound.play(b, t0 + c.at, 1, false); });
-      if (!m && prefs.interval) for (var t = prefs.interval * 60; t < total - 20; t += prefs.interval * 60) Sound.bell(prefs.bell, t0 + t, 'interval');
-      Sound.bell(prefs.bell, t0 + total, 'end');
-    }
-    function now() { return A ? A.currentTime - .15 : ctx.currentTime - t0; }
-    function running() { return A ? !A.paused && !A.ended : ctx.state === 'running'; }
+    var t0 = ctx.currentTime + .15, total = p.total;
+    var amb = Sound.ambient(prefs.ambient, prefs.volume);
+    Sound.bell(prefs.bell, t0, 'start');
+    if (buffers) p.cues.forEach(function (c, i) { var b = buffers[i]; if (b.buf) Sound.play(b.buf, t0 + c.at, 1, false, b.off, b.dur); else Sound.play(b, t0 + c.at, 1, false); });
+    if (!m && prefs.interval) for (var t = prefs.interval * 60; t < total - 20; t += prefs.interval * 60) Sound.bell(prefs.bell, t0 + t, 'interval');
+    Sound.bell(prefs.bell, t0 + total, 'end');
 
     var time = h('div', { class: 'time', role: 'timer', dir: 'ltr' }, clock(total));
     var phase = h('div', { class: 'phase' });
@@ -450,14 +401,13 @@
     var ring = h('div', { class: 'ring', html: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><circle class="done" cx="50" cy="50" r="47" transform="rotate(-90 50 50)" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg>' });
     ring.append(halo);
     var toggle = h('button', { type: 'button', class: 'primary', onclick: function () {
-      if (A) { if (A.paused) { var pr = A.play(); if (pr && pr.catch) pr.catch(function () {}); } else A.pause(); return; }
       if (ctx.state === 'running') { if (tts && canSpeak) speechSynthesis.pause(); ctx.suspend().then(sync); } else { if (tts && canSpeak) speechSynthesis.resume(); ctx.resume().then(sync); }
     } }, T('להשהות'));
-    function sync() { toggle.textContent = running() ? T('להשהות') : T('להמשיך'); layer.classList.toggle('paused', !running()); }
-    if (A) { A.onplay = A.onpause = sync; A.onended = function () { sync(); if (!finished) finish(); }; } else ctx.onstatechange = sync;
+    function sync() { toggle.textContent = ctx.state === 'running' ? T('להשהות') : T('להמשיך'); layer.classList.toggle('paused', ctx.state !== 'running'); }
+    ctx.onstatechange = sync;
 
     openLayer('player', m ? m.hue : 262, [
-      closeButton(function () { if (finished || now() < 20 || confirm(T('לסיים את המדיטציה עכשיו?'))) closeLayer(); }),
+      closeButton(function () { if (finished || ctx.currentTime - t0 < 20 || confirm(T('לסיים את המדיטציה עכשיו?'))) closeLayer(); }),
       h('header', {}, h('h2', {}, m ? m.name : T('שעון מדיטציה')), h('small', {}, reader ? T('בקולו של ') + reader : '')),
       ring, phase, time, line,
       h('div', { class: 'controls' }, toggle)
@@ -465,28 +415,21 @@
 
     try {
       if (navigator.mediaSession) {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: m ? m.name : T('שעון מדיטציה'), artist: T('מרחב'), artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
-        navigator.mediaSession.setActionHandler('pause', function () { if (running()) toggle.click(); });
-        navigator.mediaSession.setActionHandler('play', function () { if (!running()) toggle.click(); });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: m ? m.name : T('שעון מדיטציה'), artist: T('מרחב') });
+        navigator.mediaSession.setActionHandler('pause', function () { if (ctx.state === 'running') toggle.click(); });
+        navigator.mediaSession.setActionHandler('play', function () { if (ctx.state !== 'running') toggle.click(); });
       }
     } catch (e) {}
     var lock = null;
-    /* עם נגן שמע רגיל אין צורך להשאיר את המסך דלוק, אפשר לנעול והשמע ממשיך */
-    function awake() { if (!A && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {}); }
-    function vis() { if (document.visibilityState === 'visible') { awake(); if (A && !finished && now() >= total) finish(); } }
+    function awake() { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {}); }
+    function vis() { if (document.visibilityState === 'visible') awake(); }
     awake(); document.addEventListener('visibilitychange', vis);
-    if (A) {
-      A.src = rendered.url; A.currentTime = 0;
-      var pr0 = A.play(); if (pr0 && pr0.then) pr0.then(sync, sync);
-      try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
-    }
 
     var shown = -1, finished = false;
     var breath = m ? m.breath : [4, 0, 6], cycle = breath[0] + breath[1] + breath[2];
     var timer = setInterval(function () {
-      var el = now();
+      var el = ctx.currentTime - t0;
       if (finished) return;
-      if (A) { try { if (navigator.mediaSession && navigator.mediaSession.setPositionState && isFinite(A.duration)) navigator.mediaSession.setPositionState({ duration: A.duration, position: Math.min(A.currentTime, A.duration), playbackRate: 1 }); } catch (e) {} }
       if (el >= total) return finish();
       time.textContent = clock(total - Math.max(0, el));
       ring.querySelector('.done').setAttribute('stroke-dashoffset', C * (1 - Math.max(0, el) / total));
@@ -513,11 +456,7 @@
     }
 
     cleanup = function () {
-      clearInterval(timer); if (canSpeak) speechSynthesis.cancel(); if (ctx) ctx.onstatechange = null; if (amb) amb.stop(); Sound.reset();
-      if (A) {
-        A.onplay = A.onpause = A.onended = null; A.pause(); A.removeAttribute('src'); try { A.load(); } catch (e) {} URL.revokeObjectURL(rendered.url);
-        try { if (navigator.mediaSession) { navigator.mediaSession.playbackState = 'none'; navigator.mediaSession.setActionHandler('play', null); navigator.mediaSession.setActionHandler('pause', null); } } catch (e) {}
-      }
+      clearInterval(timer); if (canSpeak) speechSynthesis.cancel(); ctx.onstatechange = null; if (amb) amb.stop(); Sound.reset();
       document.removeEventListener('visibilitychange', vis); if (lock) lock.release().catch(function () {});
     };
   }
@@ -572,7 +511,6 @@
   }
 
   function timerScreen() {
-    var st = h('p', { class: 'muted', role: 'status' });
     var out = h('output', {}, mins(prefs.minutes));
     var dial = h('input', { type: 'range', min: '1', max: '60', value: prefs.minutes, 'aria-label': T('משך בדקות'), oninput: function (e) {
       setPref('minutes', +e.target.value); out.textContent = mins(prefs.minutes);
@@ -584,39 +522,8 @@
       chips([[0, T('בלי')], [1, T('כל דקה')], [3, T('כל 3 דקות')], [5, T('כל 5 דקות')], [10, T('כל 10 דקות')]], prefs.interval, function (v) { setPref('interval', v); }, T('פעמון ביניים')),
       h('div', {}, soundControls()),
       Native.ok ? reminderBlock() : webReminderBlock(),
-      h('button', { type: 'button', class: 'primary', onclick: function () {
-        Sound.reset(); Sound.get(); unlockAudio();
-        launch(null, prefs.minutes * 60, null, null, false, function (t) { st.textContent = t; });
-      } }, T('להתחיל לשבת')), st,
-      h('p', { class: 'note' }, T('אפשר לנעול את הטלפון או לעבור לאפליקציה אחרת. המדיטציה והפעמונים ממשיכים להתנגן.')));
-  }
-
-  /* ---------- פניות: תודה, מה אהבתם, מה חסר. נשלח בוואטסאפ ---------- */
-  var WA_NUMBER = '972527731544';
-  function contact() {
-    var kinds = [['thanks', T('תודה')], ['liked', T('מה אהבתי')], ['disliked', T('מה פחות אהבתי')], ['idea', T('מה חסר לי')], ['other', T('אחר')]], kind = 'thanks';
-    var ta = h('textarea', { class: 'write', rows: '5', 'aria-label': T('ההודעה שלכם'), placeholder: T('כותבים כאן…') });
-    var who = h('input', { type: 'text', class: 'name-input', 'aria-label': T('שם (לא חובה)'), placeholder: T('שם (לא חובה)'), maxlength: '60' });
-    var st = h('p', { class: 'muted', role: 'status' });
-    function text() {
-      var label = kinds.filter(function (k) { return k[0] === kind; })[0][1];
-      return T('מרחב') + ' · ' + label + '\n\n' + ta.value.trim() + (who.value.trim() ? '\n\n— ' + who.value.trim() : '');
-    }
-    var kindRow = chips(kinds, kind, function (v) { kind = v; }, T('סוג ההודעה')); kindRow.classList.add('wrap');
-    function ok() { if (ta.value.trim()) return true; st.textContent = T('כתבו כמה מילים קודם.'); return false; }
-    view.append(
-      h('header', { class: 'page-head' }, h('h1', {}, T('כתבו לי')), h('p', {}, T('תודה, רעיון, מה אהבתם ומה פחות. ההודעה נשלחת אליי בוואטסאפ.'))),
-      kindRow, ta, who,
-      h('button', { type: 'button', class: 'primary', onclick: function () {
-        if (!ok()) return;
-        st.textContent = T('פותח את וואטסאפ. שם לוחצים על שליחה.');
-        window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text()), '_blank', 'noopener');
-      } }, T('לשלוח בוואטסאפ')),
-      h('button', { type: 'button', class: 'ghost', onclick: function () {
-        if (!ok()) return;
-        if (navigator.clipboard) navigator.clipboard.writeText(text()).then(function () { st.textContent = T('ההודעה הועתקה.'); }, function () { st.textContent = T('לא הצלחתי להעתיק.'); });
-      } }, T('להעתיק את ההודעה')),
-      st);
+      h('button', { type: 'button', class: 'primary', onclick: function () { Sound.reset(); Sound.get(); player(null, prefs.minutes * 60); } }, T('להתחיל לשבת')),
+      h('p', { class: 'note' }, T('השאירו את המסך דולק. נעילה של הטלפון עלולה להשתיק את הפעמון.')));
   }
 
   /* ---------- אולפן ---------- */

@@ -10,7 +10,7 @@ window.Sound = (function () {
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       wire();
     }
-    if (ctx.state !== 'running' && !ctx.startRendering) ctx.resume();
+    if (ctx.state !== 'running') ctx.resume();
     return ctx;
   }
   function wire() {
@@ -74,16 +74,14 @@ window.Sound = (function () {
 
   /* צלילי רקע: אפשר לערבב כמה יחד. הקלטות אמיתיות (מפל, ג'ונגל) וצלילים שנוצרים בדפדפן */
   var AMBIENTS = {
-    handpan: T('הנדפן'), waterfall: T('מפל'), jungle: T("ג'ונגל"), rain: T('גשם'), waves: T('גלים'), stream: T('נחל'),
+    waterfall: T('מפל'), jungle: T("ג'ונגל"), rain: T('גשם'), waves: T('גלים'), stream: T('נחל'),
     wind: T('רוח'), fire: T('מדורה'), night: T('לילה'), birds: T('ציפורים'), drone: T('בורדון')
   };
-  var FILES = { waterfall: 'sounds/waterfall.mp3', jungle: 'sounds/jungle.mp3' }, decoded = {}, ready = {};
+  var FILES = { waterfall: 'sounds/waterfall.mp3', jungle: 'sounds/jungle.mp3' }, decoded = {};
   function loadFile(type) {
     if (decoded[type]) return decoded[type];
-    var dc = ctx;
     return (decoded[type] = fetch(FILES[type]).then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
-      .then(function (a) { return new Promise(function (ok, no) { dc.decodeAudioData(a, ok, no); }); })
-      .then(function (b) { ready[type] = b; return b; })
+      .then(function (a) { return new Promise(function (ok, no) { ctx.decodeAudioData(a, ok, no); }); })
       .catch(function (e) { delete decoded[type]; throw e; }));
   }
   function noise(seconds, brown) {
@@ -148,33 +146,13 @@ window.Sound = (function () {
     });
   }
   var amb = null;
-  function handpan() {
-    /* הנדפן: צלילים רכים בסולם רה מינור, דלילים, עם הרבה שקט ביניהם */
-    return synth(90, function (d, sr, c) {
-      var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      var scale = [146.83, 220, 233.08, 261.63, 293.66, 329.63, 349.23, 440, 466.16, 523.25], idx = 4, t = 1.2;
-      function strike(at, f, amp) {
-        var P = [[1, 1, 2.8], [2, .38, 1.7], [3.01, .14, .9], [4.2, .05, .5]], a0 = Math.floor((at + (c ? .011 : 0)) * sr), n = Math.floor(sr * 7);
-        P.forEach(function (q) {
-          var w = 2 * Math.PI * f * q[0] / sr, k = Math.exp(-1 / (q[2] * sr)), env = q[1] * amp, ph = c ? .4 : 0;
-          for (var i = 0; i < n && a0 + i < d.length; i++) { d[a0 + i] += env * Math.sin(w * i + ph) * Math.min(1, i / (sr * .004)); env *= k; }
-        });
-      }
-      while (t < 82) {
-        idx = Math.max(0, Math.min(scale.length - 1, idx + [-2, -1, -1, 0, 1, 1, 2][Math.floor(rnd() * 7)]));
-        strike(t, scale[idx], .16 * (.7 + .3 * rnd()));
-        if (rnd() < .22) strike(t + .35 + rnd() * .2, scale[Math.max(0, idx - 2)], .1);
-        t += 1.6 + rnd() * 2.4 + (rnd() < .18 ? 3.5 : 0);
-      }
-    });
-  }
-  function ambient(types, volume, opts) {
+  function ambient(types, volume) {
     types = [].concat(types || []).filter(function (t) { return AMBIENTS[t]; });
     if (!types.length) return null;
     get();
     var out = ctx.createGain(), nodes = [], dead = false;
-    if (opts && opts.noFade) out.gain.setValueAtTime(volume, 0);
-    else { out.gain.setValueAtTime(0, ctx.currentTime); out.gain.linearRampToValueAtTime(volume, ctx.currentTime + 4); }
+    out.gain.setValueAtTime(0, ctx.currentTime);
+    out.gain.linearRampToValueAtTime(volume, ctx.currentTime + 4);
     out.connect(master);
     function src(n, filterType, freq, gain) {
       var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -189,19 +167,16 @@ window.Sound = (function () {
     var share = 1 / Math.sqrt(types.length);
     types.forEach(function (type) {
       if (FILES[type]) {
-        var c = ctx;
-        function use(buf) {
+        loadFile(type).then(function (buf) {
           if (dead) return;
-          var s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.loop = true; g.gain.value = share * 1.4;
+          var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.loop = true; g.gain.value = share * 1.4;
           s.connect(g); g.connect(out); s.start(); nodes.push(s);
-        }
-        if (ready[type]) use(ready[type]); else loadFile(type).then(use, function () {});
+        }, function () {});
       } else if (type === 'rain') { src(noise(6), 'lowpass', 2600, .22 * share); src(noise(5, true), 'lowpass', 500, .25 * share); }
       else if (type === 'waves') { var a = src(noise(9, true), 'lowpass', 700, .4 * share); lfo(a.g.gain, .085, .34 * share); var b = src(noise(7), 'lowpass', 1500, .06 * share); lfo(b.g.gain, .085, .055 * share); }
       else if (type === 'wind') { var w = src(noise(10, true), 'bandpass', 500, .7 * share); lfo(w.f.frequency, .07, 260); lfo(w.g.gain, .05, .3 * share); }
       else if (type === 'stream') { src(noise(5), 'bandpass', 2400, .18 * share); var q = src(noise(7), 'highpass', 4200, .035 * share); lfo(q.g.gain, .4, .02 * share); src(noise(8, true), 'lowpass', 400, .18 * share); }
       else if (type === 'fire') { src(crackle(), 'lowpass', 6500, .55 * share); }
-      else if (type === 'handpan') { src(handpan(), 'lowpass', 6000, 1.1 * share); }
       else if (type === 'night') { src(crickets(), 'highpass', 800, .8 * share); }
       else if (type === 'birds') { src(chirps(), 'highpass', 1200, .9 * share); }
       else if (type === 'drone') {
@@ -218,22 +193,5 @@ window.Sound = (function () {
     };
   }
 
-  /* מרנדרים בלי להשמיע: מחליפים זמנית את ההקשר, בונים את הגרף ומחזירים AudioBuffer.
-     build(): מתזמן פעמונים או רקע על ההקשר הנוכחי. types: צלילי רקע שדורשים קבצים */
-  function offline(sr, seconds, types, build) {
-    var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!OC) return Promise.reject(new Error('no offline'));
-    var saved = [ctx, master, verb], oc = new OC(2, Math.ceil(sr * seconds), sr);
-    function swapIn() { saved = [ctx, master, verb]; ctx = oc; wire(); }
-    function swapOut() { ctx = saved[0]; master = saved[1]; verb = saved[2]; }
-    swapIn();
-    var files;
-    try { files = (types || []).filter(function (t) { return FILES[t]; }).map(loadFile); } finally { swapOut(); }
-    return Promise.all(files).then(function () {
-      swapIn();
-      try { build(oc); return oc.startRendering(); } finally { swapOut(); }
-    });
-  }
-
-  return { get: get, reset: reset, bell: bell, play: play, ambient: ambient, offline: offline, BELLS: BELLS, AMBIENTS: AMBIENTS };
+  return { get: get, reset: reset, bell: bell, play: play, ambient: ambient, BELLS: BELLS, AMBIENTS: AMBIENTS };
 })();
