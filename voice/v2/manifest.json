@@ -37,7 +37,11 @@
   "decision": "decision.mp3",
   "release": "release.mp3",
   "space": "space.mp3",
-  "steady": "steady.mp3"
+  "steady": "steady.mp3",
+  "hope": "hope.mp3",
+  "compassion": "compassion.mp3",
+  "listen": "listen.mp3",
+  "chore": "chore.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -77,7 +81,11 @@
   "decision": "decision.mp3",
   "release": "release.mp3",
   "space": "space.mp3",
-  "steady": "steady.mp3"
+  "steady": "steady.mp3",
+  "hope": "hope.mp3",
+  "compassion": "compassion.mp3",
+  "listen": "listen.mp3",
+  "chore": "chore.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",
@@ -103,7 +111,9 @@
   "closeday": "closeday.mp3",
   "stars": "stars.mp3",
   "forgive": "forgive.mp3",
-  "hard": "hard.mp3"
+  "hard": "hard.mp3",
+  "anxiety": "anxiety.mp3",
+  "anger": "anger.mp3"
  },
  "en-m": {
   "breathing": "32-breathing.mp3",
@@ -129,6 +139,8 @@
   "closeday": "closeday.mp3",
   "stars": "stars.mp3",
   "forgive": "forgive.mp3",
-  "hard": "hard.mp3"
+  "hard": "hard.mp3",
+  "anxiety": "anxiety.mp3",
+  "anger": "anger.mp3"
  }
 }
