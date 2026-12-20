@@ -75,7 +75,9 @@
   "tsy-arrive": "tsy-arrive.mp3",
   "tsy-choice": "tsy-choice.mp3",
   "tsy-hands": "tsy-hands.mp3",
-  "tsy-rhythm": "tsy-rhythm.mp3"
+  "tsy-rhythm": "tsy-rhythm.mp3",
+  "anapana": "anapana.mp3",
+  "anapana-short": "anapana-short.mp3"
  },
  "he-m": {
   "breathing": "15-breathing.mp3",
@@ -153,7 +155,9 @@
   "tsy-arrive": "tsy-arrive.mp3",
   "tsy-choice": "tsy-choice.mp3",
   "tsy-hands": "tsy-hands.mp3",
-  "tsy-rhythm": "tsy-rhythm.mp3"
+  "tsy-rhythm": "tsy-rhythm.mp3",
+  "anapana": "anapana.mp3",
+  "anapana-short": "anapana-short.mp3"
  },
  "en-f": {
   "breathing": "20-breathing.mp3",
