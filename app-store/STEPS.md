@@ -21,7 +21,7 @@
 1. בחר את הפרויקט App ← Signing & Capabilities ← Team: החשבון שלך.
 2. ודא ש-Bundle Identifier זהה ל-appId.
 3. Deployment Target: iOS 15 ומעלה.
-4. אייקון: ב-Assets ← AppIcon גרור את icon-512.png (או ייצא 1024×1024 מהאייקון).
+4. אייקון: ב-Assets ← AppIcon גרור את app-store/icon-1024.png (1024×1024).
 5. הרץ על הטלפון (כבל + Run) ובדוק: הקלטה, השמעה כשהמסך נעול, תזכורת יומית, מצב בלי אינטרנט (מצב טיסה).
 
 ## שלב 3: ארכיון והעלאה
