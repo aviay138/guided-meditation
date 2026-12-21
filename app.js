@@ -244,11 +244,12 @@
     var s = e && e.message;
     return s === '400' || s === '403' ? T('גוגל דחתה את המפתח. בדקו שה-API של Text-to-Speech פעיל ושהמפתח מתאים לו.') : T('לא הצלחתי להתחבר לגוגל. בדקו את החיבור ונסו שוב.');
   }
+  /* כתם הצבע ליד כל מדיטציה, לפי הקטגוריה */
+  var DABS = { calm: 'sage', heart: 'camel', focus: 'mint', body: 'sea', inner: 'sea', somatic: 'mint', abundance: 'camel', tsy: 'sage' };
   function row(m, onClick, after) {
     return h('li', { class: 'item' }, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
-      h('span', { class: 'row-min' }, h('b', {}, String(m.min)), h('i', {}, T('דק׳'))),
-      h('span', { class: 'row-text' }, h('strong', {}, m.name), h('small', {}, m.sub)),
-      h('span', { class: 'moon', 'aria-hidden': 'true' })), favButton(m, 'fav', after));
+      h('span', { class: 'dab', 'data-dab': DABS[m.cat] || 'sage', 'aria-hidden': 'true' }),
+      h('span', { class: 'row-text' }, h('strong', {}, m.name, ' ', h('span', { class: 'row-dur' }, '· ' + m.min + ' ' + T('דק׳'))), h('small', {}, m.sub))), favButton(m, 'fav', after));
   }
 
   /* ---------- הסבר קצר: מה זה מדיטציה ---------- */
@@ -286,9 +287,10 @@
     }
     view.append(
       h('header', { class: 'hero' },
-        h('p', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true', html: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10.5" pathLength="100" stroke-dasharray="84 16" transform="rotate(-62 14 14)"/><circle class="dot" cx="21.6" cy="6.6" r="1.7"/></svg>' }), T('אַיִן')),
-        h('button', { type: 'button', class: 'orb', hue: suggested.hue, 'aria-label': T('להתחיל: ') + suggested.name, onclick: function () { detail(suggested); } },
-          h('span', { class: 'orb-core' })),
+        h('div', { class: 'scene' },
+          h('button', { type: 'button', class: 'enso', 'aria-label': T('להתחיל: ') + suggested.name, onclick: function () { detail(suggested); } },
+            h('span', { class: 'enso-ring', 'aria-hidden': 'true' }), h('span', { class: 'enso-word' }, T('אַיִן'))),
+          h('div', { class: 'scene-hills', 'aria-hidden': 'true' })),
         h('h1', {}, g[0]),
         h('p', {}, T('מתאים לעכשיו: '), h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
       h('div', { class: 'dict' },
@@ -893,7 +895,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !layer.hidden) { var x = layer.querySelector('.close'); if (x) x.click(); } });
   var meta = document.querySelector('meta[name=theme-color]');
   function theme(t) {
-    document.documentElement.dataset.theme = t; if (meta) meta.content = t === 'dark' ? '#0a1b44' : '#f2fafc';
+    document.documentElement.dataset.theme = t; if (meta) meta.content = t === 'dark' ? '#1b2724' : '#f4efe3';
   }
   theme(document.documentElement.dataset.theme || 'light');
   document.getElementById('theme').addEventListener('click', function () {
