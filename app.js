@@ -331,9 +331,9 @@
           b.setAttribute('aria-pressed', 'true'); renderVoices(lastList);
         } }, h('strong', {}, title), h('small', {}, meta));
         var line = h('div', { class: 'voice-line' }, b);
-        if (rec && rec.mine) line.append(h('button', { type: 'button', class: 'del', onclick: function () {
+        if (rec && rec.mine) line.append(h('div', { class: 'mine-actions' }, sendable(rec) ? h('button', { type: 'button', class: 'del send-one', onclick: function () { sendScreen(m, rec); } }, T('הורדה ושליחה')) : '', h('button', { type: 'button', class: 'del', onclick: function () {
           if (confirm(T('למחוק את ההקלטה של ') + rec.reader + '?')) Store.remove(rec).then(refresh, function () { status.textContent = T('המחיקה לא הצליחה. נסו שוב.'); });
-        } }, T('מחיקה')));
+        } }, T('מחיקה'))));
         voices.append(line);
       }
       if (voice && !voice.auto && !voice.google && !voice.built) voice = list.filter(function (r) { return r.id === voice.id; })[0] || null;
@@ -678,7 +678,7 @@
     var mine = h('section', { class: 'mine' }), allHead = h('h3', { hidden: true }, T('כל המדיטציות'));
     view.append(
       h('header', { class: 'page-head' }, h('h1', {}, T('הקלטה בקול שלכם')), h('p', {}, T('בוחרים מדיטציה וקוראים שורה אחר שורה. את השקט בין השורות האתר מוסיף לבד, לפי הזמן שהמתרגל בוחר.'))),
-      h('p', { class: 'note' }, Store.shared ? T('הקלטה שתשמרו תהיה זמינה לכל מי שנכנס לאתר.') : T('ההקלטות נשמרות במכשיר הזה, ורק אתם שומעים אותן.')),
+      h('p', { class: 'note' }, Store.shared ? T('הקלטה שתשמרו תהיה זמינה לכל מי שנכנס לאתר.') : T('ההקלטות נשמרות במכשיר הזה. רק אתם שומעים אותן, אלא אם תבחרו לשלוח.')),
       mine, allHead,
       h('ul', { class: 'list all' }, MEDS.map(function (m) { return row(m, function () { recorder(m); }); })));
     Promise.all(MEDS.map(function (m) { return Store.list(rid(m)).then(function (l) { return [m, l]; }, function () { return [m, []]; }); })).then(function (all) {
@@ -687,6 +687,8 @@
       mine.append(h('h3', {}, T('ההקלטות שלי')), h('ul', { class: 'list' }, got.map(function (x) {
         var r = row(x[0], function () { recorder(x[0]); });
         r.querySelector('small').textContent = x[1].length + ' ' + T('הקלטות') + ' · ' + new Date(x[1][0].created).toLocaleDateString(LOC);
+        var last = x[1].filter(function (y) { return y.mine; })[0];
+        if (sendable(last)) { r.classList.add('has-send'); r.append(h('button', { type: 'button', class: 'ghost send-row', onclick: function () { sendScreen(x[0], last); } }, T('להוריד או לשלוח לחבר'))); }
         return r;
       })));
       allHead.hidden = false;
@@ -778,7 +780,7 @@
         if (!reader) { status.textContent = T('כתבו שם, כדי שידעו מי מקריא.'); return; }
         if (Store.shared && !agree.checked) { status.textContent = T('כדי לשתף, סמנו את תיבת ההסכמה.'); return; }
         write('kd.name', reader); save.disabled = true; status.textContent = T('שומר…');
-        Store.save({ medId: rid(m), reader: reader, lines: m.lines.length, durations: durs }, blobs).then(function () { detail(m); },
+        Store.save({ medId: rid(m), reader: reader, lines: m.lines.length, durations: durs }, blobs).then(function () { return Store.list(rid(m)); }).then(function (l) { var r = l.filter(function (x) { return x.mine; })[0]; if (sendable(r)) sendScreen(m, r, true); else detail(m); },
           function () { save.disabled = false; status.textContent = T('השמירה לא הצליחה. בדקו את החיבור או את המקום הפנוי ונסו שוב.'); });
       } }, Store.shared ? T('לשתף את ההקלטה') : T('לשמור במכשיר'));
       body.innerHTML = '';
@@ -797,6 +799,72 @@
       if (meterCtx) meterCtx.close(); if (url) URL.revokeObjectURL(url);
     };
     go(0);
+  }
+
+  /* ---------- הורדה ושליחה של הקלטה אישית ---------- */
+  function sendable(rec) { return rec && rec.mine && window.Render && Render.supported() && window.Worker; }
+  function sendScreen(m, rec, fresh) {
+    var minutes = m.min, alive = true, job = null, url = null, run = 0;
+    var durations = [3, 5, 10, 15, 20, 30].filter(function (d) { return !m.care || d >= 15; });
+    if (durations.indexOf(minutes) < 0) durations.push(minutes);
+    durations.sort(function (a, b) { return a - b; });
+    var status = h('p', { class: 'muted', role: 'status' }), out = h('div', { class: 'send-out' });
+    var make = h('button', { type: 'button', class: 'primary', onclick: prepare }, T('להכין את הקובץ'));
+    function drop() { run++; if (job) { job.stop(); job = null; } if (url) { URL.revokeObjectURL(url); url = null; } out.innerHTML = ''; status.textContent = ''; make.hidden = false; make.disabled = false; }
+    function say(x) { status.textContent = T('מכין את הקובץ…') + ' ' + Math.round(x * 100) + '%'; }
+    function prepare() {
+      drop(); var me = run; function stale() { return !alive || me !== run; }
+      make.disabled = true; say(0);
+      var len = 0;
+      Store.load(rec).then(function (blobs) { return Promise.all(blobs.map(Render.decode)); }).then(function (buffers) {
+        if (stale()) return null;
+        var p = plan(m, minutes * 60, buffers, false);
+        return Render.build({ raw: true, total: p.total, cues: p.cues, buffers: buffers, bell: prefs.bell, ambient: prefs.ambient, volume: prefs.volume, interval: 0, onProgress: function (x) { if (!stale()) say(x * .4); } });
+      }).then(function (r) {
+        if (!r || stale()) return null;
+        len = r.duration;
+        job = Render.mp3(r.pcm, { TIT2: m.name, TPE1: rec.reader, TALB: T('אַיִן') }, function (x) { if (!stale()) say(.4 + x * .6); });
+        return job.promise;
+      }).then(function (blob) {
+        if (!blob || stale()) return;
+        job = null; ready(blob, len);
+      }).then(null, function () { if (!stale()) { make.disabled = false; status.textContent = T('לא הצלחתי להכין את הקובץ. נסו שוב, או בחרו זמן קצר יותר.'); } });
+    }
+    function ready(blob, len) {
+      var fname = (m.name + ' - ' + rec.reader).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim() + '.mp3';
+      var file = null, can = false;
+      try { file = new File([blob], fname, { type: 'audio/mpeg' }); can = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+      url = URL.createObjectURL(blob); make.hidden = true;
+      status.textContent = T('הקובץ מוכן: ') + clock(len) + T(' דקות, ') + (blob.size / 1048576).toFixed(1) + ' MB';
+      function share() {
+        navigator.share({ files: [file], title: m.name }).catch(function (e) {
+          if (e && e.name !== 'AbortError') status.textContent = T('השליחה לא נפתחה. הורידו את הקובץ וצרפו אותו להודעה.');
+        });
+      }
+      /* באפליקציה מותקנת באייפון אין הורדה רגילה, ושומרים דרך חלון השיתוף */
+      var app = navigator.standalone === true || !!window.Capacitor;
+      function save() {
+        if (app && can) { share(); return; }
+        var a = h('a', { href: url, download: fname }); document.body.append(a); a.click(); a.remove();
+        status.textContent = T('הקובץ יורד. תמצאו אותו בתיקיית ההורדות.');
+      }
+      var sendBtn = can ? h('button', { type: 'button', class: 'primary', onclick: share }, T('לשלוח לחבר')) : '';
+      out.append(h('audio', { controls: true, src: url }),
+        h('div', { class: 'row-actions' }, sendBtn, h('button', { type: 'button', class: can ? 'ghost' : 'primary', onclick: save }, T('להוריד את הקובץ'))),
+        h('p', { class: 'muted' }, !can ? T('בדפדפן הזה מורידים את הקובץ ומצרפים אותו להודעה, למשל בוואטסאפ.')
+          : app ? T('לשמירה בטלפון בוחרים "שמירה בקבצים" בחלון שנפתח.') : T('לחיצה על "לשלוח לחבר" פותחת את וואטסאפ, מייל וכל אפליקציה אחרת שמותקנת אצלכם.')));
+      if (sendBtn) sendBtn.focus({ preventScroll: true });
+    }
+    openLayer('sheet', m.hue, [closeButton(), h('div', { class: 'sheet-body send' },
+      h('h2', {}, fresh ? T('ההקלטה נשמרה') : T('להוריד או לשלוח')),
+      h('p', { class: 'sub' }, m.name + ' · ' + T('בקולו של ') + rec.reader),
+      h('p', {}, T('כאן מכינים קובץ שמע אחד, עם הקול שלכם, השקט בין השורות והפעמונים. החבר פשוט לוחץ ומקשיב, בלי להיכנס לאתר.')),
+      h('h3', {}, T('כמה זמן')),
+      chips(durations.map(function (d) { return [d, d + T(' דק׳')]; }), minutes, function (v) { minutes = v; drop(); }, T('משך')),
+      h('details', { class: 'adjust', onchange: drop, onclick: function (e) { if (e.target.closest('.chips')) drop(); } }, h('summary', {}, T('פעמון וצלילי רקע')), soundControls()),
+      status, make, out,
+      h('button', { type: 'button', class: 'link', onclick: function () { detail(m); } }, T('למדיטציה עצמה')))]);
+    cleanup = function () { alive = false; if (job) job.stop(); if (url) URL.revokeObjectURL(url); };
   }
 
   /* ---------- יומן ---------- */

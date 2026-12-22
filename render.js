@@ -92,9 +92,45 @@ window.Render = (function () {
         return tick().then(step);
       }
       return Promise.resolve(step()).then(function () {
+        if (o.raw) return { pcm: parts.slice(1), duration: len / SR };
         return { url: URL.createObjectURL(new Blob(parts, { type: 'audio/wav' })), duration: len / SR };
       });
     });
   }
-  return { supported: supported, build: build, silentUrl: silentUrl, SR: SR };
+  /* תגית קטנה בתחילת ה-MP3, כדי שיופיעו שם המדיטציה והקורא */
+  function id3(tags) {
+    var frames = [];
+    Object.keys(tags).forEach(function (k) {
+      var t = tags[k], n = 3 + t.length * 2;
+      frames.push(k.charCodeAt(0), k.charCodeAt(1), k.charCodeAt(2), k.charCodeAt(3), 0, 0, n >> 8, n & 255, 0, 0, 1, 255, 254);
+      for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); frames.push(c & 255, c >> 8); }
+    });
+    var z = frames.length;
+    return new Uint8Array([73, 68, 51, 3, 0, 0, z >> 21 & 127, z >> 14 & 127, z >> 7 & 127, z & 127].concat(frames));
+  }
+  /* pcm: מערכי Int16. מחזיר { promise, stop } */
+  function mp3(pcm, tags, onProgress) {
+    var w = new Worker('mp3-worker.js'), stop = function () { w.terminate(); };
+    var promise = new Promise(function (ok, no) {
+      var i = 0;
+      function next() {
+        if (i >= pcm.length) { w.postMessage({ end: 1 }); return; }
+        var a = pcm[i]; pcm[i] = null; i++; w.postMessage({ pcm: a, n: i }, [a.buffer]);
+      }
+      w.onerror = function (e) { stop(); no(e); };
+      w.onmessage = function (e) {
+        if (e.data.blob) { stop(); ok(new Blob([id3(tags), e.data.blob], { type: 'audio/mpeg' })); return; }
+        if (onProgress) onProgress(e.data.done / pcm.length);
+        next();
+      };
+      w.postMessage({ start: SR }); next();
+    });
+    return { promise: promise, stop: stop };
+  }
+  /* פענוח הקלטה בלי לפתוח את הרמקול */
+  function decode(blob) {
+    var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, 1, 44100);
+    return blob.arrayBuffer().then(function (a) { return new Promise(function (ok, no) { var p = oc.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); }); });
+  }
+  return { mp3: mp3, decode: decode, supported: supported, build: build, silentUrl: silentUrl, SR: SR };
 })();
