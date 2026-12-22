@@ -6,7 +6,7 @@
 ## שלב 0: פעם אחת
 1. הרשמה ל-Apple Developer Program (כ-99 דולר בשנה): developer.apple.com/programs
 2. מחשב Mac עם Xcode (חינם מה-App Store) ו-Node.js (nodejs.org).
-3. בקובץ privacy.html להחליף את `EMAIL_HERE` בכתובת המייל שלך ולדחוף לגיטהאב, כדי שהקישור יעבוד.
+3. כתובת המייל ב-privacy.html כבר מעודכנת. אין צורך לעשות כלום.
 4. ב-capacitor.config.json לבדוק את `appId`. הוא חייב להיות ייחודי, ואי אפשר לשנות אותו אחרי ההגשה.
 
 ## שלב 1: בניית פרויקט ה-iOS
