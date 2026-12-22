@@ -132,5 +132,5 @@ window.Render = (function () {
     var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, 1, 44100);
     return blob.arrayBuffer().then(function (a) { return new Promise(function (ok, no) { var p = oc.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); }); });
   }
-  return { mp3: mp3, decode: decode, supported: supported, build: build, silentUrl: silentUrl, SR: SR };
+  return { mp3: mp3, mono: mono, decode: decode, supported: supported, build: build, silentUrl: silentUrl, SR: SR };
 })();

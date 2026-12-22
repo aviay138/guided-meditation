@@ -1,7 +1,8 @@
-/* שמירת הקלטות: במכשיר (IndexedDB), ואם הוגדר Firebase, גם לכולם */
+/* שמירת הקלטות: במכשיר (IndexedDB). שיתוף עם חבר בקישור נמצא ב-share.js.
+   מצב "ציבורי לכולם" כבוי; הוא דורש PUBLIC_RECORDINGS וכללים משלו */
 window.Store = (function () {
   'use strict';
-  var cfg = window.FIREBASE_CONFIG, cloud = null, dbp = null;
+  var cfg = window.PUBLIC_RECORDINGS ? window.FIREBASE_CONFIG : null, cloud = null, dbp = null;
 
   function idb() {
     return dbp || (dbp = new Promise(function (ok, no) {
@@ -47,7 +48,7 @@ window.Store = (function () {
   function list(medId) {
     var local = tx('readonly', function (s) { return s.getAll(); }).then(function (all) {
       return (all || []).filter(function (r) { return r.medId === medId; })
-        .map(function (r) { return { id: r.id, reader: r.reader, durations: r.durations, created: r.created, mine: true, where: 'device' }; });
+        .map(function (r) { return { id: r.id, reader: r.reader, durations: r.durations, created: r.created, mine: true, where: 'device', from: r.from, share: r.share }; });
     }).catch(function () { return []; });
     var remote = !cfg ? Promise.resolve([]) : connect().then(function (c) {
       return c.db.collection('recordings').where('medId', '==', medId).get().then(function (q) {
@@ -97,6 +98,22 @@ window.Store = (function () {
     });
   }
 
+  /* הקלטה שהגיעה מחבר נשמרת במכשיר הזה, ונשארת גם אם הקישור מתבטל */
+  function receive(x, blobs) {
+    return Promise.all(blobs.map(function (b) { return b.arrayBuffer(); })).then(function (bufs) {
+      var rec = { id: 's' + x.id, created: Date.now(), medId: x.medId, reader: x.reader, lines: x.lines, durations: x.durations, from: x.id, parts: bufs.map(function (d, i) { return { data: d, type: blobs[i].type }; }) };
+      return tx('readwrite', function (s) { return s.put(rec); });
+    });
+  }
+  function received(id) { return tx('readonly', function (s) { return s.get('s' + id); }); }
+  function setShare(rec, id) {
+    return tx('readonly', function (s) { return s.get(rec.id); }).then(function (r) {
+      if (!r) return;
+      if (id) r.share = id; else delete r.share;
+      return tx('readwrite', function (s) { return s.put(r); });
+    }).then(function () { rec.share = id || undefined; });
+  }
+
   function remove(rec) {
     if (rec.where === 'device') return tx('readwrite', function (s) { return s.delete(rec.id); });
     return connect().then(function (c) {
@@ -106,5 +123,5 @@ window.Store = (function () {
     });
   }
 
-  return { shared: !!cfg, list: list, load: load, save: save, remove: remove };
+  return { shared: !!cfg, list: list, load: load, save: save, remove: remove, receive: receive, received: received, setShare: setShare };
 })();

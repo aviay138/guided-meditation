@@ -1,29 +1,37 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function admin() { return request.auth != null && request.auth.token.email == 'aviay138@gmail.com'; }
+    function signedIn() { return request.auth != null; }
 
-    match /recordings/{id} {
-      allow read: if true;
-      allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['uid','medId','reader','lines','durations','created','ready'])
+    // Shared by link only: readable by exact id, never listed
+    match /shares/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn()
+        && id.size() >= 20
+        && request.resource.data.keys().hasOnly(['uid','medId','reader','lines','durations','sizes','types','chunks','created','ready'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.medId is string && request.resource.data.medId.size() < 40
         && request.resource.data.reader is string && request.resource.data.reader.size() <= 40
-        && request.resource.data.durations is list && request.resource.data.durations.size() <= 30
+        && request.resource.data.durations is list && request.resource.data.durations.size() <= 60
+        && request.resource.data.sizes is list && request.resource.data.sizes.size() <= 60
+        && request.resource.data.types is list && request.resource.data.types.size() <= 60
+        && request.resource.data.chunks is int && request.resource.data.chunks >= 1 && request.resource.data.chunks <= 40
         && request.resource.data.ready == false;
-      allow update: if request.auth != null && resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ready']);
-      allow delete: if admin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ready'])
+        && request.resource.data.ready == true;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
 
       match /parts/{n} {
-        allow read: if true;
-        allow create: if request.auth != null
-          && get(/databases/$(database)/documents/recordings/$(id)).data.uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['data','type'])
-          && request.resource.data.data is bytes && request.resource.data.data.size() < 1000000;
-        allow delete: if admin() || (request.auth != null
-          && get(/databases/$(database)/documents/recordings/$(id)).data.uid == request.auth.uid);
+        function share() { return get(/databases/$(database)/documents/shares/$(id)).data; }
+        allow get: if true;
+        allow list: if false;
+        allow create: if signedIn() && share().uid == request.auth.uid && share().ready == false
+          && n.matches('[0-9]|[1-3][0-9]') && int(n) < share().chunks
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is bytes && request.resource.data.data.size() <= 900000;
+        allow delete: if signedIn() && share().uid == request.auth.uid;
       }
     }
   }

@@ -84,3 +84,9 @@ html body .send-row{flex:1 0 100%;margin:0 0 14px;min-height:46px}
 .send-out audio{width:100%;margin:6px 0 4px}
 .send [hidden]{display:none!important}
 .list li.item.has-send .row{border-bottom:0!important}.send>.link{margin-top:14px}
+
+/* קישור לחבר */
+.link-box{margin:18px 0 26px;padding:16px 18px;border:1px solid var(--line);background:var(--paper)}
+.link-box h3{margin-top:0}
+.share-url{word-break:break-all;user-select:all;-webkit-user-select:all;text-align:left;font-size:.88rem;padding:10px 12px;border:1px solid var(--line)}
+.got-link{margin:18px 0}
