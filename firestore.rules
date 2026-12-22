@@ -4,8 +4,10 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
 
     // Shared by link only: readable by exact id, never listed
+    // Friends can read only while the share is ready; the owner can always read it
     match /shares/{id} {
-      allow get: if true;
+      allow get: if resource.data.ready == true
+        || (signedIn() && resource.data.uid == request.auth.uid);
       allow list: if false;
       allow create: if signedIn()
         && id.size() >= 20
@@ -20,12 +22,12 @@ service cloud.firestore {
         && request.resource.data.ready == false;
       allow update: if signedIn() && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ready'])
-        && request.resource.data.ready == true;
+        && request.resource.data.ready is bool;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
 
       match /parts/{n} {
         function share() { return get(/databases/$(database)/documents/shares/$(id)).data; }
-        allow get: if true;
+        allow get: if exists(/databases/$(database)/documents/shares/$(id)) && share().ready == true;
         allow list: if false;
         allow create: if signedIn() && share().uid == request.auth.uid && share().ready == false
           && n.matches('[0-9]|[1-3][0-9]') && int(n) < share().chunks

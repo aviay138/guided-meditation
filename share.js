@@ -122,13 +122,15 @@ window.Share = (function () {
       return x.sizes.map(function (s, i) { var b = all.slice(at, at + s, /^audio\//.test(x.types[i]) ? x.types[i] : 'audio/mpeg'); at += s; return b; });
     });
   }
-  /* קודם החתיכות ואז הפרטים. קישור שכבר לא קיים נחשב מבוטל */
+  /* קודם סוגרים את הקישור לקריאה, אחר כך מוחקים את כל חלקי השמע, ובסוף את הפרטים.
+     אם הרשת נפלה באמצע, הפרטים נשארים ואפשר לנסות שוב. קישור שכבר לא קיים נחשב מבוטל */
   function remove(id) {
     return auth().then(function (u) {
-      return call(q('/' + id), {}, [404]).then(function (j) {
+      return call(docs('/' + id), { headers: head(u) }, [404, 403]).then(function (j) {
         if (!j) return;
         var n = Number(j.fields.chunks.integerValue), list = []; for (var i = 0; i < n; i++) list.push(i);
-        return eachInTurn(list, function (k) { return call(docs('/' + id + '/parts/' + k), { method: 'DELETE', headers: head(u) }, [404]); })
+        return call(docs('/' + id + '?updateMask.fieldPaths=ready&currentDocument.exists=true'), { method: 'PATCH', headers: head(u), body: '{"fields":{"ready":{"booleanValue":false}}}' })
+          .then(function () { return eachInTurn(list, function (k) { return call(docs('/' + id + '/parts/' + k), { method: 'DELETE', headers: head(u) }, [404]); }); })
           .then(function () { return call(docs('/' + id), { method: 'DELETE', headers: head(u) }, [404]); });
       });
     });
