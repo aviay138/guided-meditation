@@ -18,10 +18,11 @@ html body .view:has(.scene){padding-top:0}
 html body .hero{text-align:start;margin-bottom:26px}
 .scene{position:relative;height:calc(462px + env(safe-area-inset-top));width:100vw;margin-inline-start:calc(50% - 50vw)}
 .enso{position:absolute;left:50%;top:calc(40px + env(safe-area-inset-top));width:260px;height:260px;margin-left:-130px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink)}
-.enso-ring{position:absolute;inset:0;background:var(--p-enso) center/100% no-repeat;animation:enso-breathe 10s ease-in-out infinite}
+.enso-ring{position:absolute;inset:0;background:var(--p-enso) center/100% no-repeat;animation:enso-breathe 9s ease-in-out infinite;will-change:transform}
 .enso-word{position:absolute;inset-inline:0;top:78px;text-align:center;font-family:Bellefair,serif;font-size:76px;line-height:1}
 html[dir=ltr] .enso-word{top:92px;font-size:62px}
-@keyframes enso-breathe{0%,100%{transform:scale(.96)}45%{transform:scale(1.03)}}
+/* שאיפה 4 שניות, נשיפה 5 */
+@keyframes enso-breathe{0%,100%{transform:scale(.9)}44%{transform:scale(1.07)}}
 .scene-hills{position:absolute;inset-inline:0;bottom:0;height:230px;background:var(--p-hills) center bottom/100% 230px no-repeat;pointer-events:none}
 @media(min-width:560px){.scene-hills{background:var(--p-wide) center bottom/max(1920px,100vw) 230px no-repeat}}
 html body .hero.hero h1,html[dir=ltr] body .hero.hero h1{font-size:50px;line-height:1.1;max-width:none;margin:20px 0 0;padding-bottom:16px;background:url(art/under.webp) right bottom/130px 12px no-repeat}
