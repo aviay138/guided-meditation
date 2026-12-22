@@ -397,7 +397,7 @@
       h('div', { class: 'sheet-body' },
         h('span', { class: 'moon big', 'aria-hidden': 'true' }),
         h('h2', {}, m.name), h('p', { class: 'sub' }, m.sub),
-        m.care ? h('p', { class: 'care' }, T(m.care)) : '',
+        m.care || m.hint ? h('p', { class: 'care' }, T(m.care || m.hint)) : '',
         h('h3', {}, T('כמה זמן')),
         chips(durations.map(function (d) { return [d, d + T(' דק׳')]; }), minutes, function (v) { minutes = v; }, T('משך')),
         h('h3', {}, T('מי מקריא')),
