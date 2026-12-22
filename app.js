@@ -29,7 +29,11 @@
   function mins(n) { return n === 1 ? T('דקה') : n + T(' דקות'); }
 
   var prefs = Object.assign({ bell: 'bowl', ambient: 'none', volume: .5, minutes: 10, interval: 0, cat: 'all', guide: 'all' }, read('kd.prefs', {}));
-  if (window.Sound && Sound.loadBells) Sound.loadBells();
+  /* הפעמונים והשמירה לשימוש בלי רשת נטענים רק אחרי שהעיצוב כבר על המסך (או ברגע שנוגעים במסך) */
+  function loadBells() { if (window.Sound && Sound.loadBells) Sound.loadBells(); }
+  addEventListener('pointerdown', loadBells, { once: true, passive: true });
+  function afterDesign(fn, ms) { var go = function () { setTimeout(fn, ms); }; if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); }
+  afterDesign(loadBells, 1200);
   if (!Array.isArray(prefs.ambient)) prefs.ambient = prefs.ambient && prefs.ambient !== 'none' ? [prefs.ambient] : [];
   /* הנדפן הוסר: מנקים אותו מהבחירות השמורות */
   var okAmb = Object.keys(Sound.AMBIENTS);
@@ -908,7 +912,7 @@
     var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setPref('theme', t); theme(t);
   });
   show('home');
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) afterDesign(function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }, 2500);
 
   /* ---------- שפה ---------- */
   (function () {
