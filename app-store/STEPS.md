@@ -31,7 +31,7 @@
 ## שלב 4: App Store Connect (appstoreconnect.apple.com)
 1. My Apps ← "+" ← New App. פרטים לפי app-store/listing.md.
 2. מדיניות פרטיות: https://aviay138.github.io/guided-meditation/privacy.html
-3. App Privacy: Data Not Collected.
+3. App Privacy: יש להצהיר על איסוף: Audio Data (הקלטה ששותפה בקישור), Name (שם המקריא) ו-User ID (מזהה אקראי). מטרה: App Functionality. לא למעקב. לוודא מול הגדרות Apple בזמן ההגשה.
 4. צילומי מסך (6.9" ו-6.5").
 5. בחר את הבילד שהעלית ולחץ Submit for Review.
 
