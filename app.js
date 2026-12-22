@@ -277,7 +277,7 @@
   function home() {
     var g = greeting();
     /* בכל שעה עגולה מוצעת מדיטציה אחרת, ועוברים על כולן לפי הסדר */
-    var hourNo = Math.floor((Date.now() - new Date().getTimezoneOffset() * -60000) / 3600000), suggested = MEDS[((hourNo % MEDS.length) + MEDS.length) % MEDS.length];
+    var hourNo = Math.floor((Date.now() - new Date().getTimezoneOffset() * -60000) / 3600000), /* תרגולים עם הערת זהירות לא מוצעים מעצמם */ calmOnes = MEDS.filter(function (m) { return !m.care; }), suggested = calmOnes[((hourNo % calmOnes.length) + calmOnes.length) % calmOnes.length];
     var list = h('ul', { class: 'list' }), note = h('p', { class: 'note' });
     function fill(cat) {
       setPref('cat', cat); list.innerHTML = '';
@@ -388,6 +388,7 @@
     }
 
     var durations = [3, 5, 10, 12, 15, 20, 30];
+    if (m.care) durations = durations.filter(function (d) { return d >= 15; });
     if (durations.indexOf(minutes) < 0) durations.push(minutes);
     durations.sort(function (a, b) { return a - b; });
 
@@ -396,6 +397,7 @@
       h('div', { class: 'sheet-body' },
         h('span', { class: 'moon big', 'aria-hidden': 'true' }),
         h('h2', {}, m.name), h('p', { class: 'sub' }, m.sub),
+        m.care ? h('p', { class: 'care' }, T(m.care)) : '',
         h('h3', {}, T('כמה זמן')),
         chips(durations.map(function (d) { return [d, d + T(' דק׳')]; }), minutes, function (v) { minutes = v; }, T('משך')),
         h('h3', {}, T('מי מקריא')),

@@ -71,3 +71,6 @@ html body #tabs button[aria-current]{box-shadow:none!important;font-weight:500}
 /* מסך הניגון: אותו עיגול מכחול, נושם */
 html body .layer.player{background:#1b2724 url(art/paper-night.webp) 0 0/256px!important}
 html body .layer.player .halo .orb-core.orb-core{background:url(art/enso-night.webp) center/100% no-repeat!important;border:0}
+
+/* הערת זהירות לפני תרגולים עדינים */
+html body .care{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:14px;line-height:1.6}
