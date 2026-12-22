@@ -250,7 +250,7 @@
     return el;
   }
   /* כתם הצבע ליד כל מדיטציה, לפי הקטגוריה */
-  var DABS = { calm: 'sage', heart: 'camel', focus: 'mint', body: 'sea', inner: 'sea', somatic: 'mint', abundance: 'camel', tsy: 'sage' };
+  var DABS = { calm: 'sage', heart: 'camel', worth: 'camel', focus: 'mint', body: 'sea', inner: 'sea', somatic: 'mint', abundance: 'camel', tsy: 'sage' };
   function row(m, onClick, after) {
     return h('li', { class: 'item' }, h('button', { type: 'button', class: 'row', hue: m.hue, onclick: onClick },
       h('span', { class: 'dab', 'data-dab': DABS[m.cat] || 'sage', 'aria-hidden': 'true' }),
@@ -286,6 +286,7 @@
         list.append(row(m, function () { detail(m); }, cat === 'fav' ? function () { fill('fav'); } : null));
       });
       note.textContent = cat === 'fav' && !shown.length ? T('עוד אין מועדפים. לחצו על הלב ליד מדיטציה כדי לשמור אותה כאן.')
+        : cat === 'worth' ? T('תרגולים בהשראת מחקר על חמלה עצמית וביקורת עצמית. הם לא תחליף לטיפול. אם זה יותר מדי, אפשר לעצור בכל רגע.')
         : cat === 'tsy' ? T('תרגולים בשפה של הזמנה ובחירה, בהשראת יוגה רגישה לטראומה. הם לא תחליף לטיפול. אפשר לעצור בכל רגע, לפקוח עיניים, לזוז או לצאת מהחדר.')
         : cat === 'somatic' ? T('תרגולים עדינים שמתחילים מהגוף. הם לא תחליף לטיפול. אם משהו מציף, אפשר לעצור בכל רגע, לפקוח עיניים ולהסתכל בחדר.')
         : '';
