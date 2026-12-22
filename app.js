@@ -244,6 +244,11 @@
     var s = e && e.message;
     return s === '400' || s === '403' ? T('גוגל דחתה את המפתח. בדקו שה-API של Text-to-Speech פעיל ושהמפתח מתאים לו.') : T('לא הצלחתי להתחבר לגוגל. בדקו את החיבור ונסו שוב.');
   }
+  function hills() {
+    var el = h('div', { class: 'scene-hills', 'aria-hidden': 'true' });
+    if (window.paintHills) window.paintHills(el);
+    return el;
+  }
   /* כתם הצבע ליד כל מדיטציה, לפי הקטגוריה */
   var DABS = { calm: 'sage', heart: 'camel', focus: 'mint', body: 'sea', inner: 'sea', somatic: 'mint', abundance: 'camel', tsy: 'sage' };
   function row(m, onClick, after) {
@@ -290,7 +295,7 @@
         h('div', { class: 'scene' },
           h('button', { type: 'button', class: 'enso', 'aria-label': T('להתחיל: ') + suggested.name, onclick: function () { detail(suggested); } },
             h('span', { class: 'enso-ring', 'aria-hidden': 'true' }), h('span', { class: 'enso-word' }, T('אַיִן'))),
-          h('div', { class: 'scene-hills', 'aria-hidden': 'true' })),
+          hills()),
         h('h1', {}, g[0]),
         h('p', {}, T('מתאים לעכשיו: '), h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
       h('div', { class: 'dict' },

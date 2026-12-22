@@ -24,6 +24,7 @@ html[dir=ltr] .enso-word{top:92px;font-size:62px}
 /* שאיפה 4 שניות, נשיפה 5 */
 @keyframes enso-breathe{0%,100%{transform:scale(.9)}44%{transform:scale(1.07)}}
 .scene-hills{position:absolute;inset-inline:0;bottom:0;height:230px;background:var(--p-hills) center bottom/100% 230px no-repeat;pointer-events:none}
+.scene-hills canvas{position:absolute;inset:0;width:100%;height:230px}
 @media(min-width:560px){.scene-hills{background:var(--p-wide) center bottom/max(1920px,100vw) 230px no-repeat}}
 html body .hero.hero h1,html[dir=ltr] body .hero.hero h1{font-size:50px;line-height:1.1;max-width:none;margin:20px 0 0;padding-bottom:16px;background:url(art/under.webp) right bottom/130px 12px no-repeat}
 html[dir=ltr] body .hero.hero h1{background-position:left bottom}
