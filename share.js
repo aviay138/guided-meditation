@@ -73,6 +73,22 @@ window.Share = (function () {
   }
   function eachInTurn(list, fn) { return list.reduce(function (p, x, i) { return p.then(function (out) { return fn(x, i).then(function (r) { out.push(r); return out; }); }); }, Promise.resolve([])); }
 
+  /* עד ארבע חתיכות במקביל, כדי שהמשתמש לא יחכה */
+  function pool(list, fn, onDone) {
+    var out = [], at = 0, done = 0;
+    function run() {
+      if (at >= list.length) return Promise.resolve();
+      var i = at++;
+      return fn(list[i], i).then(function (r) { out[i] = r; done++; onDone(done); return run(); }, function (e) { at = list.length; throw e; });
+    }
+    var runs = [run(), run(), run(), run()];
+    /* גם אם אחת נכשלה, מחכים שכולן ייגמרו לפני שמנקים */
+    return Promise.all(runs.map(function (p) { return p.then(function () { return null; }, function (e) { return e; }); })).then(function (errs) {
+      var bad = errs.filter(Boolean)[0]; if (bad) throw bad;
+      return out;
+    });
+  }
+
   /* rec: {medId, reader, lines, durations}. מחזיר את מזהה הקישור */
   function upload(rec, blobs, onProgress) {
     var id = newId(), u, made = false;
@@ -91,10 +107,9 @@ window.Share = (function () {
             sizes: arr(bufs, function (b) { return int(b.byteLength); }), types: arr(ready, function (b) { return str(b.type); }), chunks: int(parts.length), created: int(Date.now()), ready: { booleanValue: false } } }) }, [409]);
         }).then(function () {
           made = true;
-          return eachInTurn(parts, function (p, i) {
-            return to64(p).then(function (s) { return call(docs('/' + id + '/parts?documentId=' + i), { method: 'POST', headers: head(u), body: JSON.stringify({ fields: { data: { bytesValue: s } } }) }, [409]); })
-              .then(function () { onProgress(.1 + .88 * (i + 1) / parts.length); });
-          });
+          return pool(parts, function (p, i) {
+            return to64(p).then(function (s) { return call(docs('/' + id + '/parts?documentId=' + i), { method: 'POST', headers: head(u), body: JSON.stringify({ fields: { data: { bytesValue: s } } }) }, [409]); });
+          }, function (n) { onProgress(.1 + .88 * n / parts.length); });
         });
       });
     }).then(function () {
@@ -114,9 +129,9 @@ window.Share = (function () {
   }
   function download(x, onProgress) {
     var n = []; for (var i = 0; i < x.chunks; i++) n.push(i);
-    return eachInTurn(n, function (k) {
-      return call(q('/' + x.id + '/parts/' + k), {}).then(function (j) { onProgress((k + 1) / x.chunks); return from64(j.fields.data.bytesValue); });
-    }).then(function (parts) {
+    return pool(n, function (k) {
+      return call(q('/' + x.id + '/parts/' + k), {}).then(function (j) { return from64(j.fields.data.bytesValue); });
+    }, function (d) { onProgress(d / x.chunks); }).then(function (parts) {
       var all = new Blob(parts), at = 0, want = x.sizes.reduce(function (s, v) { return s + v; }, 0);
       if (all.size !== want || x.sizes.length !== x.lines) throw fail('broken');
       return x.sizes.map(function (s, i) { var b = all.slice(at, at + s, /^audio\//.test(x.types[i]) ? x.types[i] : 'audio/mpeg'); at += s; return b; });
