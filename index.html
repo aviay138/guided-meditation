@@ -34,8 +34,11 @@
 <script>
 (function () {
   // Count only loads of the public website. Never count the native app or an in-app action.
-  if (location.origin !== 'https://aviay138.github.io' ||
-      !/^\/guided-meditation(?:\/index\.html|\/)?$/.test(location.pathname) ||
+  var oldEntry = location.origin === 'https://aviay138.github.io' &&
+    /^\/guided-meditation(?:\/index\.html|\/)?$/.test(location.pathname);
+  var newEntry = location.origin === 'https://ayin.avihaydigital.com' &&
+    /^\/(?:index\.html)?$/.test(location.pathname);
+  if ((!oldEntry && !newEntry) ||
       window.top !== window || document.prerendering ||
       navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
   fetch('https://merhav-meditation.goatcounter.com/count?p=%2Fguided-meditation%2F&t=Merhav', {
