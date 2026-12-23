@@ -1,6 +1,6 @@
 /* ===== עיצוב המכחול: נייר, משיכות מכחול, מרווה-אזמרגד-קאמל =====
    נטען אחרי style.css. כדי לחזור לעיצוב הקודם: git revert לקומיט שהוסיף את הקובץ. */
-html body{--bg:#f4efe3;--ink:#23332d;--mist:#56675f;--accent:#28614f;--paper:#faf6ec;--line:#d3cab5;--edge:#d3cab5;--soft:#b9ae95;--serif:Bellefair,serif;
+html body{--bg:#f4efe3;--ink:#23332d;--mist:#56675f;--accent:#28614f;--paper:#faf6ec;--line:#d3cab5;--edge:#d3cab5;--soft:#b9ae95;--serif:"Ayin Wide",Bellefair,serif;
   --p-paper:url(art/paper-day.webp);--p-enso:url(art/enso-day.webp);--p-hills:url(art/hills-day.webp);--p-wide:url(art/hills-wide-day.webp);--p-sprig:url(art/sprig-day.webp);--p-line:url(art/line-day.webp);
   background:#f4efe3;font-weight:400}
 html[data-theme=dark] body{--bg:#1b2724;--ink:#eef0e6;--mist:#a9bdb3;--accent:#b5d3c3;--paper:#22312d;--line:#42564e;--edge:#42564e;--soft:#5b7168;
@@ -8,7 +8,7 @@ html[data-theme=dark] body{--bg:#1b2724;--ink:#eef0e6;--mist:#a9bdb3;--accent:#b
   background:#1b2724}
 html body .sky,html body .layer:not(.player),html[data-theme=dark] body .sky,html[data-theme=dark] body .layer:not(.player){background:var(--bg) var(--p-paper) 0 0/256px!important}
 html body .sky::before,html body .sky::after{display:none!important}
-html body h1,html body h2,html body .stats dd,html body .dial output{font-family:Bellefair,serif;font-weight:400;letter-spacing:0}
+html body h1,html body h2,html body .stats dd,html body .dial output{font-family:"Ayin Wide",Bellefair,serif;font-weight:400;letter-spacing:0}
 html body h1{font-size:46px;line-height:1.1}
 html body h2{font-size:36px;line-height:1.15}
 html body .stats dd{color:var(--accent)}
@@ -19,7 +19,7 @@ html body .hero{text-align:start;margin-bottom:26px}
 .scene{position:relative;height:calc(462px + env(safe-area-inset-top));width:100vw;margin-inline-start:calc(50% - 50vw)}
 .enso{position:absolute;left:50%;top:calc(40px + env(safe-area-inset-top));width:260px;height:260px;margin-left:-130px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink)}
 .enso-ring{position:absolute;inset:0;background:var(--p-enso) center/100% no-repeat;animation:enso-breathe 9s ease-in-out infinite;will-change:transform}
-.enso-word{position:absolute;inset-inline:0;top:78px;text-align:center;font-family:Bellefair,serif;font-size:76px;line-height:1}
+.enso-word{position:absolute;inset-inline:0;top:78px;text-align:center;font-family:"Ayin Wide",Bellefair,serif;font-size:76px;line-height:1}
 html[dir=ltr] .enso-word{top:92px;font-size:62px}
 /* שאיפה 4 שניות, נשיפה 5 */
 @keyframes enso-breathe{0%,100%{transform:scale(.9)}44%{transform:scale(1.07)}}
@@ -35,7 +35,7 @@ html body .hero .link{color:var(--accent);font-weight:500}
 html body .dict{position:relative;background:none!important;border:0!important;padding:4px 0!important;padding-inline-end:100px!important;margin:0 0 26px!important;min-height:160px;font-size:15px!important;line-height:1.6!important;color:var(--ink)}
 html body .dict::after{content:'';position:absolute;inset-inline-end:-10px;top:-2px;width:100px;height:167px;background:var(--p-sprig) center/100% no-repeat;pointer-events:none}
 html body .dict-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px!important}
-html body .dict-head b{font-family:Bellefair,serif;font-weight:400!important;font-size:46px!important;line-height:1.2}
+html body .dict-head b{font-family:"Ayin Wide",Bellefair,serif;font-weight:400!important;font-size:46px!important;line-height:1.2}
 html body .dict-head i{font-size:14px!important;color:var(--mist);margin:0}
 html body .dict-def{font-weight:400}
 html body .dict-def+.dict-def{margin-top:4px}
@@ -55,7 +55,7 @@ html body .row{display:flex!important;align-items:center;gap:14px;padding:12px 0
 .dab[data-dab=camel]{background-image:url(art/dab-camel.webp)}
 .dab[data-dab=mint]{background-image:url(art/dab-mint.webp)}
 .dab[data-dab=sea]{background-image:url(art/dab-sea.webp)}
-html body .row-text strong{font-family:Bellefair,serif;font-weight:400;font-size:23px;line-height:1.2}
+html body .row-text strong{font-family:"Ayin Wide",Bellefair,serif;font-weight:400;font-size:23px;line-height:1.2}
 html body .row-dur{font-family:Heebo,sans-serif;font-size:13px;color:var(--mist);white-space:nowrap}
 html body .row-text small{font-size:14px;line-height:1.45}
 
