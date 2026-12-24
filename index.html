@@ -26,7 +26,7 @@
     document.head.appendChild(l);
   }
   pre('art/enso-' + t + '.webp', 'image'); pre('art/hills-' + (innerWidth >= 560 ? 'wide-' : '') + t + '.webp', 'image'); pre('art/paper-' + t + '.webp', 'image');
-  pre(en ? 'fonts/bellefair-latin-400-normal.woff2' : 'fonts/ayin-wide.woff2', 'font');
+  pre('fonts/bellefair-' + (en ? 'latin' : 'hebrew') + '-400-normal.woff2', 'font');
 })();
 </script>
 <link rel="stylesheet" href="style.css">
