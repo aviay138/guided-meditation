@@ -274,6 +274,12 @@
       [].concat.apply([], parts.map(function (x) { return [h('h3', {}, T(x[0])), h('p', {}, T(x[1]))]; })));
   }
 
+  function openCatalogMeditation(m) {
+    detail(m);
+    // Built-in catalog items only, never recording links or player activity.
+    if (window.ayinCountMeditationOpen && MEDS.indexOf(m) !== -1) window.ayinCountMeditationOpen(m.id);
+  }
+
   function home() {
     var g = greeting();
     /* בכל שעה עגולה מוצעת מדיטציה אחרת, ועוברים על כולן לפי הסדר */
@@ -287,7 +293,7 @@
         return cat === 'all' || (cat === 'fav' ? isFav(m.id) : m.cat === cat);
       });
       shown.forEach(function (m) {
-        list.append(row(m, function () { detail(m); }, cat === 'fav' ? function () { fill('fav'); } : null));
+        list.append(row(m, function () { openCatalogMeditation(m); }, cat === 'fav' ? function () { fill('fav'); } : null));
       });
       note.textContent = cat === 'fav' && !shown.length ? T('עוד אין מועדפים. לחצו על הלב ליד מדיטציה כדי לשמור אותה כאן.')
         : cat === 'worth' ? T('תרגולים בהשראת מחקר על חמלה עצמית וביקורת עצמית. הם לא תחליף לטיפול. אם זה יותר מדי, אפשר לעצור בכל רגע.')
@@ -298,11 +304,11 @@
     view.append(
       h('header', { class: 'hero' },
         h('div', { class: 'scene' },
-          h('button', { type: 'button', class: 'enso', 'aria-label': T('להתחיל: ') + suggested.name, onclick: function () { detail(suggested); } },
+          h('button', { type: 'button', class: 'enso', 'aria-label': T('להתחיל: ') + suggested.name, onclick: function () { openCatalogMeditation(suggested); } },
             h('span', { class: 'enso-ring', 'aria-hidden': 'true' }), h('span', { class: 'enso-word' }, T('אַיִן'))),
           hills()),
         h('h1', {}, g[0]),
-        h('p', {}, T('מתאים לעכשיו: '), h('button', { type: 'button', class: 'link', onclick: function () { detail(suggested); } }, suggested.name))),
+        h('p', {}, T('מתאים לעכשיו: '), h('button', { type: 'button', class: 'link', onclick: function () { openCatalogMeditation(suggested); } }, suggested.name))),
       h('div', { class: 'dict' },
         h('p', { class: 'dict-head' }, h('b', {}, T('אַיִן')), ' ', h('i', {}, T('שם עצם'))),
         h('p', { class: 'dict-def' }, h('b', {}, '1.'), ' ', T('היעדר, כלום, שקט בלי מילים.')),
