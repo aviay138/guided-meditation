@@ -5,7 +5,7 @@ window.Share = (function () {
   var cfg = window.FIREBASE_CONFIG, on = !!(cfg && cfg.apiKey && cfg.projectId), CHUNK = 900000, KEY = 'kd.share';
   var AUTH = (cfg && cfg.authUrl) || 'https://identitytoolkit.googleapis.com/v1', TOKEN = (cfg && cfg.tokenUrl) || 'https://securetoken.googleapis.com/v1';
   var STORE = (cfg && cfg.storeUrl) || 'https://firestore.googleapis.com/v1';
-  var SITE = 'https://aviay138.github.io/guided-meditation/';
+  var SITE = 'https://ayin.avihaydigital.com/';
   var me = null;
 
   function fail(code) { var e = new Error(String(code)); e.code = code; return e; }
@@ -151,7 +151,7 @@ window.Share = (function () {
     });
   }
   function link(id) {
-    var web = /^https?:$/.test(location.protocol) && !window.Capacitor;
+    var web = /^https?:$/.test(location.protocol) && !window.Capacitor && location.hostname !== 'aviay138.github.io'; /* הכתובת הישנה משתפת עם הדומיין */
     return (web ? location.origin + location.pathname.replace(/index\.html$/, '') : SITE) + '#r=' + id;
   }
   /* מזהה מתוך קישור מלא, או מתוך הודעה שיש בה קישור */

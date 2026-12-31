@@ -605,7 +605,7 @@
     function when2() { var hm = (time.value || '20:30').split(':'), d = new Date(); return { y: d.getFullYear(), mo: d.getMonth() + 1, d: d.getDate(), h: +hm[0], mi: +hm[1] }; }
     function pad(n) { return String(n).padStart(2, '0'); }
     function stamp(w, plus) { var t = w.h * 60 + w.mi + (plus || 0); return '' + w.y + pad(w.mo) + pad(w.d) + 'T' + pad(Math.floor(t / 60) % 24) + pad(t % 60) + '00'; }
-    var TITLE = T('אַיִן') + ': ' + T('זמן למדיטציה'), LINK = 'https://aviay138.github.io/guided-meditation/';
+    var TITLE = T('אַיִן') + ': ' + T('זמן למדיטציה'), LINK = 'https://ayin.avihaydigital.com/';
     function addIcs() {
       var w = when2(), now = new Date(), z = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
       var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Merhav//Meditation//HE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:merhav-daily-meditation@aviay138.github.io', 'DTSTAMP:' + z,
