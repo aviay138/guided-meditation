@@ -285,6 +285,13 @@
     /* בכל שעה עגולה מוצעת מדיטציה אחרת, ועוברים על כולן לפי הסדר */
     var hourNo = Math.floor((Date.now() - new Date().getTimezoneOffset() * -60000) / 3600000), /* תרגולים עם הערת זהירות לא מוצעים מעצמם */ calmOnes = MEDS.filter(function (m) { return !m.care; }), suggested = calmOnes[((hourNo % calmOnes.length) + calmOnes.length) % calmOnes.length];
     var list = h('ul', { class: 'list' }), note = h('p', { class: 'note' });
+    /* חיפוש לפי נושא: התוצאות מחליפות את הרשימה, והסינונים מוסתרים כל עוד מחפשים */
+    function searchResults(q) {
+      var res = window.AyinSearch ? AyinSearch.find(q, MEDS, ORDER) : [];
+      list.innerHTML = ''; note.textContent = '';
+      res.forEach(function (m) { list.append(row(m, function () { openCatalogMeditation(m); })); });
+      return res;
+    }
     function fill(cat) {
       setPref('cat', cat); list.innerHTML = '';
       var shown = ORDER.filter(function (m) {
@@ -301,6 +308,16 @@
         : cat === 'somatic' ? T('תרגולים עדינים שמתחילים מהגוף. הם לא תחליף לטיפול. אם משהו מציף, אפשר לעצור בכל רגע, לפקוח עיניים ולהסתכל בחדר.')
         : '';
     }
+    var guideRow = chips([['all', T('הכול')], ['full', T('הדרכה מלאה וארוכה')], ['light', T('הדרכה קצרה ואוורירית')]], prefs.guide, function (v) { setPref('guide', v); fill(prefs.cat); }, T('סוג ההדרכה'));
+    var catRow = chips([window.CATEGORIES[0], ['fav', T('מועדפים')]].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, T('סינון'));
+    var finder = window.AyinSearch ? AyinSearch.ui({
+      onQuery: function (q) {
+        guideRow.hidden = catRow.hidden = !!q;
+        if (!q) { fill(prefs.cat); return []; }
+        return searchResults(q);
+      },
+      onOpen: function (m) { openCatalogMeditation(m); }
+    }) : null;
     view.append(
       h('header', { class: 'hero' },
         h('div', { class: 'scene' },
@@ -314,8 +331,8 @@
         h('p', { class: 'dict-def' }, h('b', {}, '1.'), ' ', T('היעדר, כלום, שקט בלי מילים.')),
         h('p', { class: 'dict-def' }, h('b', {}, '2.'), ' ', T('בקבלה ובחסידות: המקור הפתוח שממנו הכול נולד.'))),
       explainer(),
-      chips([['all', T('הכול')], ['full', T('הדרכה מלאה וארוכה')], ['light', T('הדרכה קצרה ואוורירית')]], prefs.guide, function (v) { setPref('guide', v); fill(prefs.cat); }, T('סוג ההדרכה')),
-      chips([window.CATEGORIES[0], ['fav', T('מועדפים')]].concat(window.CATEGORIES.slice(1)), prefs.cat, fill, T('סינון')),
+      finder,
+      guideRow, catRow,
       list, note);
     fill(prefs.cat);
   }

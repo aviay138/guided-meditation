@@ -1,0 +1,17 @@
+/* ===== חיפוש לפי נושא =====
+   שורת חיפוש שקטה על הנייר: קו דק, זכוכית מגדלת, ומשיכת מכחול שמתעוררת בכתיבה. */
+html body .find{margin:26px 0 4px}
+html body .find-label{display:block;font-family:Heebo,sans-serif;font-size:11px;font-weight:400;letter-spacing:.22em;color:var(--mist);margin-bottom:6px}
+html body .find-field{position:relative;display:flex;align-items:center;gap:10px;padding:0 2px;border-bottom:1px solid var(--line);transition:border-color .25s ease}
+html body .find-field:focus-within{border-bottom-color:transparent}
+html body .find-field::after{content:'';position:absolute;inset-inline:0;bottom:-5px;height:10px;background:url(art/under.webp) center/100% 10px no-repeat;opacity:0;transition:opacity .3s ease;pointer-events:none}
+html body .find-field:focus-within::after{opacity:.85}
+html body .find-icon{flex:none;width:19px;height:19px;fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linecap:round;opacity:.85;margin-top:1px}
+html body .find-input{flex:1;min-width:0;width:100%;border:0!important;background:none!important;box-shadow:none!important;font-family:Heebo,sans-serif;font-size:17px;font-weight:300;letter-spacing:.02em;color:var(--ink);padding:13px 0;min-height:48px;-webkit-appearance:none;appearance:none;outline:none}
+html body .find-input::-webkit-search-cancel-button,html body .find-input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+html body .find-input::placeholder{color:var(--mist);opacity:.9;font-size:15px;font-weight:300;letter-spacing:.01em}
+html body .find-clear{flex:none;width:44px;height:44px;margin-inline-end:-10px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:var(--mist);border:0!important;background:none!important;box-shadow:none!important}
+html body .find-clear:hover,html body .find-clear:focus-visible{color:var(--ink)}
+html body .find-status{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--mist);letter-spacing:.02em}
+html body .find-on .find-status{margin-bottom:0}
+/* התוצאות עצמן הן שורות המדיטציות הרגילות, ולכן אין כאן עיצוב נפרד */
