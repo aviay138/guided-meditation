@@ -694,7 +694,8 @@
         if (!ok()) return;
         if (navigator.clipboard) navigator.clipboard.writeText(text()).then(function () { st.textContent = T('ההודעה הועתקה.'); }, function () { st.textContent = T('לא הצלחתי להעתיק.'); });
       } }, T('להעתיק את ההודעה')),
-      st);
+      st,
+      h('p', { class: 'muted' }, h('a', { href: T('legal.html') }, T('נגישות ותנאים')), ' · ', h('a', { href: 'privacy.html' }, T('מדיניות פרטיות'))));
   }
 
   /* ---------- אולפן ---------- */
