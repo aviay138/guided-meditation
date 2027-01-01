@@ -9,6 +9,16 @@
 <meta name="description" content="מקום שקט להאט בו: מדיטציות מודרכות בעברית, הקלטה בקול שלכם, שעון ופעמון.">
 <meta name="theme-color" content="#f4efe3">
 <meta property="og:title" content="אין | מדיטציות מודרכות בעברית">
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-site-verification" content="oCHV7sozndDar-FgRnEXlI2diE-4PeYgw3cCVyWtOEI">
+<link rel="canonical" href="https://ayin.avihaydigital.com/">
+<title>אין | מדיטציות מודרכות בעברית</title>
+<meta name="description" content="מקום שקט להאט בו: מדיטציות מודרכות בעברית, הקלטה בקול שלכם, שעון ופעמון.">
+<meta name="theme-color" content="#f4efe3">
+<meta property="og:title" content="אין | מדיטציות מודרכות בעברית">
 <meta property="og:description" content="מקום שקט להאט בו.">
 <meta property="og:image" content="https://aviay138.github.io/guided-meditation/og.jpg?v=9">
 <meta property="og:image:width" content="1200">
@@ -37,11 +47,12 @@
 <script>
 (function () {
   // Count only public website loads and explicit opens from the public catalog.
+  var h=location.hostname;var d=/(^|\.)avihaydigital\.com$/.test(h)?'.avihaydigital.com':(h==='aviay138.github.io'?'aviay138.github.io':'');if(/[?&]gc_off=1/.test(location.search)&&d)document.cookie='gc_off=1;path=/;domain='+d+';max-age=315360000;samesite=lax';
   var oldEntry = location.origin === 'https://aviay138.github.io' &&
     /^\/guided-meditation(?:\/index\.html|\/)?$/.test(location.pathname);
   var newEntry = location.origin === 'https://ayin.avihaydigital.com' &&
     /^\/(?:index\.html)?$/.test(location.pathname);
-  if ((!oldEntry && !newEntry) ||
+  if ((!oldEntry && !newEntry) || /(^|;\s*)gc_off=1/.test(document.cookie) ||
       window.top !== window || document.prerendering ||
       navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
   function count(path, label, event) {
